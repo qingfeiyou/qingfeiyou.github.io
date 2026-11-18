@@ -3,7 +3,7 @@ layout: distill
 title: Backpropagation of Convolution - Variants
 date: 2026-11-02
 description: Stride, Padding, and Dilation
-tags: formatting diagrams
+tags: deepdive
 categories: deeplearning
 
 tikzjax: true

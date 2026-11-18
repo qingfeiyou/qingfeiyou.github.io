@@ -3,7 +3,7 @@ layout: distill
 title: Backpropagation of Convolution
 date: 2026-10-26 
 description: Illustrating the backpropagation of convolution in code.
-tags: formatting
+tags: deepdive
 categories: deeplearning
 
 citation:
