@@ -1,0 +1,36 @@
+{% comment %} Values come from the post's front matter, with optional overrides in `citation:` {% endcomment %}
+{% assign c = page.citation %}
+{% assign cite_title = c.title | default: page.title %}
+{% assign cite_url = c.url | default: page.url | absolute_url %}
+{% assign cite_key = c.key | default: cite_title | slugify %}
+
+
+<div class="base-grid appendix-entry">
+  <h3 style="grid-column: 0;">Citation</h3>
+  <p class="author-footnote">If you found this useful, please cite this work as:</p>
+
+  <div class="author-footnote">
+  {% capture citation_code -%}
+  ```bibtex
+  {{ site.last_name }}, {{ site.first_name }}{% if site.middle_name %} {{ site.middle_name }}{% endif %} ({{ page.date | date: "%b %Y" }}). {{ page.title }}. {% if site.title != 'blank' %}{{ site.title }}. {% endif %}{{ site.url }}{{ page.url }}.
+  ```
+  {%- endcapture %}
+  {{ citation_code | markdownify }}
+  </div>
+
+  <p class="author-footnote">or as a BibTeX entry:</p>
+
+  <div class="author-footnote">
+  {% capture citation_code -%}
+  ```bibtex
+    @article{ {{- cite_key -}} ,
+      title   = { {{- page.title -}} },
+      author  = { {{- site.last_name }}, {{ site.first_name }}{% if site.middle_name %} {{ site.middle_name }}{% endif -%}},
+      year    = { {{- page.date | date: "%Y" -}} },
+      month   = { {{- page.date | date: "%b" -}} },
+      url     = { {{- site.url }}{{ page.url -}} },
+    }
+  ```
+  {%- endcapture %}
+  {{ citation_code | markdownify }}
+  </div>

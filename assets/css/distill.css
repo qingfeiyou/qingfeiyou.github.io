@@ -1,0 +1,101 @@
+@media (min-width: 1200px) {
+  d-article {
+    overflow: visible !important;
+    contain: style !important;
+  }
+  d-contents {
+    align-self: start;
+    position: sticky;              /* make the toc sticky */
+    top: 80px;
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+  }
+}
+
+.toc-entry.toc-h2 > a {
+  font-weight: 700;
+}
+
+d-article mjx-container[display="true"],
+d-article .MathJax_Display,
+d-article .katex-display {         /* tackle scrolling bar on TeX blocks */
+  overflow-x: visible !important;
+  overflow-y: visible !important;
+}
+
+d-article img,
+d-article figure img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;   /* center it */
+}
+
+d-article figure {
+  margin: 1.5rem 0;
+  text-align: center;
+}
+
+d-article figcaption,
+d-article .caption {
+  font-size: 0.875rem;
+  color: var(--global-text-color-light);
+  margin-top: 0.5rem;
+}
+
+.author-footnote {
+  color: var(--global-distill-app-color) !important;
+  grid-column: text;
+}
+
+d-appendix {
+  border-top-color: var(--global-divider-color) !important;
+  color: var(--global-distill-app-color) !important;
+
+  h3,
+  li,
+  span {
+    color: var(--global-distill-app-color) !important;
+  }
+
+  a,
+  a.footnote-backlink {
+    color: var(--global-distill-app-color) !important;
+
+    &:hover {
+      color: var(--global-hover-color) !important;
+    }
+  }
+}
+
+footer.fixed-bottom {
+  background-color: var(--global-footer-bg-color);
+  font-size: 0.75rem;
+
+  .container {
+    color: var(--global-footer-text-color);
+    padding-top: 9px;
+    padding-bottom: 8px;
+    text-align: center;
+  }
+
+  a {
+    color: var(--global-footer-link-color);
+
+    &:hover {
+      color: var(--global-theme-color);
+      text-decoration: none;
+    }
+  }
+}
+
+footer.sticky-bottom {
+  border-top: 1px solid var(--global-divider-color);
+  padding-top: 40px;
+  padding-bottom: 40px;
+  font-size: 0.9rem;
+
+  .container {
+    text-align: center;
+  }
+}
