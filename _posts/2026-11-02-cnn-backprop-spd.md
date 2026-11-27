@@ -745,7 +745,7 @@ This is not surprising as adding variants to convolution does not change its cor
 This post does not aim at teaching how to write the backpropgation of convolution in practice, nor providing a state-of-the-art kernel implementation.
 Machine learning frameworks like PyTorch / Tensorflow handle this delibrately with autograd engines on various backends<d-footnote>Convolution is almost never done by definition as in this post. Even the slowest version <a href="https://github.com/pytorch/pytorch/blob/main/aten/src/ATen/native/ConvolutionMM2d.cpp#L275-L283">converts convolution into matrix multiplication</a> and uses the high performant GEMM libraries.</d-footnote>. 
 
-Still, this post serves as a good exercise to understand the underlying behavior during backpropagation of convolution. 
+Still, this post serves as a good exercise to understand the underlying behavior during backpropagation of convolution.
 
 - Readers are encouraged to try an autograd engine with all primitive operations<d-cite key="karpathy2022micrograd"></d-cite> to solve the backward pass of convolution.
 - Edward Yang made an [interactive visualizer](https://ezyang.github.io/convolution-visualizer/) so one can play with variants.

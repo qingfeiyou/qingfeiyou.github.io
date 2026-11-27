@@ -561,5 +561,6 @@ In the next post we will apply variants: **Stride**, **Padding**, and **Dilation
 
 
 ## Further Readings {#further-readings}
+- Google DeepMind points out `AllGather` and `ReduceScatter` are [derivatives of each other](https://jax-ml.github.io/scaling-book/sharding/#more-about-the-reducescatter), which correlates to what we covered above that scatter and reduce get exchanged in forward and backward pass.
 - Matt Kleinsmith's note on [different viewpoints](https://medium.com/impactai/cnns-from-different-viewpoints-fab7f52d159c) of CNNs.
 - John Lambert also has a [great note about the backpropgation of conv layers](https://johnwlambert.github.io/conv-backprop/).
