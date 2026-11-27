@@ -1,748 +1,312 @@
-<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en"><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://qingfeiyou.github.io/feed.xml" rel="self" type="application/atom+xml"/><link href="https://qingfeiyou.github.io/" rel="alternate" type="text/html" hreflang="en"/><updated>2026-10-26T08:12:02+00:00</updated><id>https://qingfeiyou.github.io/feed.xml</id><title type="html">blank</title><subtitle>A simple, whitespace theme for academics. Based on [*folio](https://github.com/bogoli/-folio) design. </subtitle><entry><title type="html">a post with marimo snippets</title><link href="https://qingfeiyou.github.io/blog/2025/marimo/" rel="alternate" type="text/html" title="a post with marimo snippets"/><published>2025-04-28T12:00:00+00:00</published><updated>2025-04-28T12:00:00+00:00</updated><id>https://qingfeiyou.github.io/blog/2025/marimo</id><content type="html" xml:base="https://qingfeiyou.github.io/blog/2025/marimo/"><![CDATA[<p><a href="https://marimo.io">marimo</a> notebooks can run Python directly in the reader’s browser. Opt a page in from its front matter:</p> <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">---</span>
-<span class="na">layout</span><span class="pi">:</span> <span class="s">post</span>
-<span class="na">title</span><span class="pi">:</span> <span class="s">a post with marimo snippets</span>
-<span class="na">marimo</span><span class="pi">:</span> <span class="kc">true</span>
-<span class="nn">---</span>
-</code></pre></div></div> <p>Nothing is loaded on pages without that flag, so bundling the plugin costs nothing site-wide.</p> <h2 id="runnable-snippets">Runnable snippets</h2> <p>Wrap fenced Python blocks in a container and the runtime turns them into an interactive notebook after the page loads:</p> <div class="al-marimo-inline"> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">marimo</span> <span class="k">as</span> <span class="n">mo</span>
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en"><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://qingfeiyou.github.io/feed.xml" rel="self" type="application/atom+xml"/><link href="https://qingfeiyou.github.io/" rel="alternate" type="text/html" hreflang="en"/><updated>2026-11-27T09:44:15+00:00</updated><id>https://qingfeiyou.github.io/feed.xml</id><title type="html">blank</title><subtitle>A simple, whitespace theme for academics. Based on [*folio](https://github.com/bogoli/-folio) design. </subtitle><entry><title type="html">Backpropagation of Convolution - Variants</title><link href="https://qingfeiyou.github.io/blog/2026/cnn-backprop-spd/" rel="alternate" type="text/html" title="Backpropagation of Convolution - Variants"/><published>2026-11-02T00:00:00+00:00</published><updated>2026-11-02T00:00:00+00:00</updated><id>https://qingfeiyou.github.io/blog/2026/cnn-backprop-spd</id><content type="html" xml:base="https://qingfeiyou.github.io/blog/2026/cnn-backprop-spd/"><![CDATA[<link rel="stylesheet" href="/assets/css/distill.css"/> <p>In the <a href="/blog/2026/cnn-backprop/">previous post</a> we worked through the back-propagation of a convolution layer, and the gradients of the input image and the kernel.</p> <p>In this post we will introduce three variants: <strong>Stride</strong>, <strong>Padding</strong>, and <strong>Dilation</strong> to the convolution, and see how the derivatives change w.r.t. variants.</p> <h2 id="forward-pass">Forward Pass</h2> <p>We first review the forward pass of those variants.</p> <h3 id="forward-pass-stride">Stride</h3> <p>Rather than moving one step at time, the kernel can <strong>skip pixels</strong> from the input image when sliding over it. The number of rows or columns that is traversed per slide is referred to as “<strong>stride</strong>”. In the basic setting (as in the previous post), <strong>stride</strong> is equal to 1.</p> <p>Strided convolution (with stride &gt; 1) can be used for downsampling or for computational efficiency<d-cite key="zhang2023dive"></d-cite>. It can be applied in either axis, or both.</p> <p>If we reuse our exmaple of input image of shape <code class="language-plaintext highlighter-rouge">(5, 7)</code> and kernel of <code class="language-plaintext highlighter-rouge">(3, 3)</code> :</p> <ul> <li><code class="language-plaintext highlighter-rouge">stride_h = 1, stride_w = 2</code></li> </ul> <figure> <img src="/assets/img/posts/conv-backprop/stride/conv-forward-stride-1-2.gif" alt="conv-forward-stride-1-2"/> <figcaption>Strided Convolution (stride_h=1, stride_w=2).</figcaption> </figure> <ul> <li><code class="language-plaintext highlighter-rouge">stride_h = 2, stride_w = 1</code></li> </ul> <figure> <img src="/assets/img/posts/conv-backprop/stride/conv-forward-stride-2-1.gif" alt="conv-forward-stride-2-1"/> <figcaption>Strided Convolution (stride_h=2, stride_w=1).</figcaption> </figure> <ul> <li><code class="language-plaintext highlighter-rouge">stride_h = 2, stride_w = 2</code></li> </ul> <figure> <img src="/assets/img/posts/conv-backprop/stride/conv-forward-stride-2-2.gif" alt="conv-forward-stride-2-2"/> <figcaption>Strided Convolution (stride_h=2, stride_w=2).</figcaption> </figure> <p>Code looks like (for simplicity, only the crucial block is displayed):</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nf">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">output_h</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nf">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">output_w</span><span class="p">):</span>
+        <span class="n">row</span> <span class="o">=</span> <span class="n">i</span> <span class="o">*</span> <span class="n">stride_h</span>  <span class="c1"># these two lines specifies the starting point of the slide.
+</span>        <span class="n">col</span> <span class="o">=</span> <span class="n">j</span> <span class="o">*</span> <span class="n">stride_w</span>  <span class="c1"># the rest are the same as before.
+</span>        <span class="n">output</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nf">sum</span><span class="p">(</span><span class="nb">input</span><span class="p">[</span><span class="n">row</span> <span class="p">:</span> <span class="n">row</span> <span class="o">+</span> <span class="n">kernel_h</span><span class="p">,</span> <span class="n">col</span> <span class="p">:</span> <span class="n">col</span> <span class="o">+</span> <span class="n">kernel_w</span><span class="p">]</span> <span class="o">*</span> <span class="n">kernel</span><span class="p">)</span>
+</code></pre></div></div> <p>where the shape of the output is defined as:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">output_h</span> <span class="o">=</span> <span class="p">(</span><span class="n">input_h</span> <span class="o">-</span> <span class="n">kernel_h</span><span class="p">)</span> <span class="o">//</span> <span class="n">stride_h</span> <span class="o">+</span> <span class="mi">1</span>
+<span class="n">output_w</span> <span class="o">=</span> <span class="p">(</span><span class="n">input_w</span> <span class="o">-</span> <span class="n">kernel_w</span><span class="p">)</span> <span class="o">//</span> <span class="n">stride_w</span> <span class="o">+</span> <span class="mi">1</span>
+</code></pre></div></div> <h3 id="forward-pass-padding">Padding</h3> <p>Padding is a technique to perserve the spatial dimensions of the output by <a href="https://d2l.ai/chapter_convolutional-neural-networks/padding-and-strides.html">adding additional empty elements around the <strong>input image</strong></a>.</p> <p>We covered one type of padding when working on <a href="/blog/2026/cnn-backprop/#gradient-input-image-impl">gradient of the input image</a>, where we added 2 lines of empty cells around the original matrix.</p> <p>Theorically one can add arbitrary padding lines to any axis to the matrix. Of all the paddings, there are <a href="https://www.johnloomis.org/ece563/notes/filter/conv/convolution.html">3 types that are used frequently</a>:</p> <ul> <li>A <strong>Valid</strong> padding means no padding. It is the basic case that we have been working on previously.</li> </ul> <figure> <picture> <source class="responsive-img-srcset" srcset="/assets/img/posts/conv-backprop/padding/conv-forward-valid-padding-480.webp 480w,/assets/img/posts/conv-backprop/padding/conv-forward-valid-padding-800.webp 800w,/assets/img/posts/conv-backprop/padding/conv-forward-valid-padding-1400.webp 1400w," type="image/webp" sizes="95vw"/> <img src="/assets/img/posts/conv-backprop/padding/conv-forward-valid-padding.png" class="img-fluid rounded z-depth-0" width="100%" height="auto" loading="lazy" onerror="this.onerror=null; document.querySelectorAll('.responsive-img-srcset').forEach(function (n) { n.remove(); });"/> </picture> <figcaption class="caption">Valid Padding</figcaption> </figure> <ul> <li>A <strong>Same</strong> padding ensures the output to have the same shape as the input image.</li> </ul> <figure> <picture> <source class="responsive-img-srcset" srcset="/assets/img/posts/conv-backprop/padding/conv-forward-same-padding-480.webp 480w,/assets/img/posts/conv-backprop/padding/conv-forward-same-padding-800.webp 800w,/assets/img/posts/conv-backprop/padding/conv-forward-same-padding-1400.webp 1400w," type="image/webp" sizes="95vw"/> <img src="/assets/img/posts/conv-backprop/padding/conv-forward-same-padding.png" class="img-fluid rounded z-depth-0" width="100%" height="auto" loading="lazy" onerror="this.onerror=null; document.querySelectorAll('.responsive-img-srcset').forEach(function (n) { n.remove(); });"/> </picture> <figcaption class="caption">Same Padding</figcaption> </figure> <ul> <li> <p><strong>Full</strong> padding maximizes the output size by allowing each cell of the kernel to interact with each cell of the input image during convolution.</p> <p>The one applied to $d\_output$ <a href="/blog/2026/cnn-backprop/#gradient-input-image-impl">when computing the gradient of the input image</a> was a <strong>full</strong> padding.</p> </li> </ul> <figure> <picture> <source class="responsive-img-srcset" srcset="/assets/img/posts/conv-backprop/padding/conv-forward-full-padding-480.webp 480w,/assets/img/posts/conv-backprop/padding/conv-forward-full-padding-800.webp 800w,/assets/img/posts/conv-backprop/padding/conv-forward-full-padding-1400.webp 1400w," type="image/webp" sizes="95vw"/> <img src="/assets/img/posts/conv-backprop/padding/conv-forward-full-padding.png" class="img-fluid rounded z-depth-0" width="100%" height="auto" loading="lazy" onerror="this.onerror=null; document.querySelectorAll('.responsive-img-srcset').forEach(function (n) { n.remove(); });"/> </picture> <figcaption class="caption">Full Padding</figcaption> </figure> <p>NumPy allows us to pad a matrix on arbitrary axis easily:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">input_image</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nf">pad</span><span class="p">(</span><span class="n">input_image</span><span class="p">,</span> <span class="p">((</span><span class="n">pad_h</span><span class="p">,),</span> <span class="p">(</span><span class="n">pad_w</span><span class="p">,)),</span> <span class="n">mode</span><span class="o">=</span><span class="sh">"</span><span class="s">constant</span><span class="sh">"</span><span class="p">,</span> <span class="n">constant_values</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+</code></pre></div></div> <p>where we only need to specify <code class="language-plaintext highlighter-rouge">pad_h</code> and <code class="language-plaintext highlighter-rouge">pad_w</code>, and the convolution code is the same as before.</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># valid padding
+</span><span class="n">pad_h</span> <span class="o">=</span> <span class="n">pad_w</span> <span class="o">=</span> <span class="mi">0</span>
 
-<span class="n">slider</span> <span class="o">=</span> <span class="n">mo</span><span class="p">.</span><span class="n">ui</span><span class="p">.</span><span class="nf">slider</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sh">"</span><span class="s">n</span><span class="sh">"</span><span class="p">)</span>
-<span class="n">slider</span>
-</code></pre></div> </div> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">mo</span><span class="p">.</span><span class="nf">md</span><span class="p">(</span><span class="sa">f</span><span class="sh">"</span><span class="s">The first </span><span class="si">{</span><span class="n">slider</span><span class="p">.</span><span class="n">value</span><span class="si">}</span><span class="s"> squares: </span><span class="si">{</span><span class="p">[</span><span class="n">i</span><span class="o">**</span><span class="mi">2</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nf">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">slider</span><span class="p">.</span><span class="n">value</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)]</span><span class="si">}</span><span class="sh">"</span><span class="p">)</span>
-</code></pre></div> </div> </div> <p>Until the runtime has moved those blocks into place the container stays hidden, so readers never see the raw source flash before it becomes a notebook.</p> <h2 id="embedding-a-hosted-notebook">Embedding a hosted notebook</h2> <p>If you already publish a notebook — on <code class="language-plaintext highlighter-rouge">marimo.app</code> or your own WASM host — embed it instead:</p> <div class="language-liquid highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">{%</span><span class="w"> </span><span class="nt">al_marimo_embed</span><span class="w"> </span><span class="na">src</span><span class="o">=</span><span class="s2">"https://marimo.app/l/your-notebook"</span><span class="w"> </span><span class="na">height</span><span class="o">=</span><span class="s2">"700px"</span><span class="w"> </span><span class="na">caption</span><span class="o">=</span><span class="s2">"Sampling demo"</span><span class="w"> </span><span class="cp">%}</span>
-</code></pre></div></div> <p>The frame is sandboxed <strong>without</strong> <code class="language-plaintext highlighter-rouge">allow-same-origin</code>, so the embedded notebook cannot reach this page’s storage or cookies.</p> <h2 id="a-note-on-what-this-loads">A note on what this loads</h2> <p>The <code class="language-plaintext highlighter-rouge">marimo-snippets</code> runtime is vendored into the plugin at a pinned version and served from your own site, rather than pulled from a CDN — so no third-party origin executes script in your readers’ pages. Running a notebook does contact marimo’s host, which is worth knowing before you opt a page in.</p>]]></content><author><name></name></author><category term="sample-posts"/><category term="code"/><category term="formatting"/><summary type="html"><![CDATA[running Python in the browser with marimo]]></summary></entry><entry><title type="html">a post with plotly.js</title><link href="https://qingfeiyou.github.io/blog/2025/plotly/" rel="alternate" type="text/html" title="a post with plotly.js"/><published>2025-03-26T14:24:00+00:00</published><updated>2025-03-26T14:24:00+00:00</updated><id>https://qingfeiyou.github.io/blog/2025/plotly</id><content type="html" xml:base="https://qingfeiyou.github.io/blog/2025/plotly/"><![CDATA[<p>This is an example post with some <a href="https://plotly.com/javascript/">plotly</a> code.</p> <div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">```</span><span class="nl">plotly
-</span><span class="sb">{
-  "data": [
-    {
-      "x": [1, 2, 3, 4],
-      "y": [10, 15, 13, 17],
-      "type": "scatter"
-    },
-    {
-      "x": [1, 2, 3, 4],
-      "y": [16, 5, 11, 9],
-      "type": "scatter"
-    }
-  ]
-}</span>
-<span class="p">```</span>
-</code></pre></div></div> <p>Which generates:</p> <pre><code class="language-plotly">{
-  "data": [
-    {
-      "x": [1, 2, 3, 4],
-      "y": [10, 15, 13, 17],
-      "type": "scatter"
-    },
-    {
-      "x": [1, 2, 3, 4],
-      "y": [16, 5, 11, 9],
-      "type": "scatter"
-    }
-  ]
-}
-</code></pre> <p>Also another example chart.</p> <div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">```</span><span class="nl">plotly
-</span><span class="sb">{
-  "data": [
-    {
-      "x": [1, 2, 3, 4],
-      "y": [10, 15, 13, 17],
-      "mode": "markers"
-    },
-    {
-      "x": [2, 3, 4, 5],
-      "y": [16, 5, 11, 9],
-      "mode": "lines"
-    },
-    {
-      "x": [1, 2, 3, 4],
-      "y": [12, 9, 15, 12],
-      "mode": "lines+markers"
-    }
-  ],
-  "layout": {
-    "title": {
-      "text": "Line and Scatter Plot"
-    }
-  }
-}</span>
-<span class="p">```</span>
-</code></pre></div></div> <p>This is how it looks like:</p> <pre><code class="language-plotly">{
-  "data": [
-    {
-      "x": [1, 2, 3, 4],
-      "y": [10, 15, 13, 17],
-      "mode": "markers"
-    },
-    {
-      "x": [2, 3, 4, 5],
-      "y": [16, 5, 11, 9],
-      "mode": "lines"
-    },
-    {
-      "x": [1, 2, 3, 4],
-      "y": [12, 9, 15, 12],
-      "mode": "lines+markers"
-    }
-  ],
-  "layout": {
-    "title": {
-      "text": "Line and Scatter Plot"
-    }
-  }
-}
-</code></pre>]]></content><author><name></name></author><category term="sample-posts"/><category term="formatting"/><category term="charts"/><summary type="html"><![CDATA[this is what included plotly.js code could look like]]></summary></entry><entry><title type="html">a post with image galleries</title><link href="https://qingfeiyou.github.io/blog/2024/photo-gallery/" rel="alternate" type="text/html" title="a post with image galleries"/><published>2024-12-04T01:59:00+00:00</published><updated>2024-12-04T01:59:00+00:00</updated><id>https://qingfeiyou.github.io/blog/2024/photo-gallery</id><content type="html" xml:base="https://qingfeiyou.github.io/blog/2024/photo-gallery/"><![CDATA[<p>The images in this post are all zoomable, arranged into different mini-galleries using different libraries.</p> <h2 id="lightbox2">Lightbox2</h2> <p><a href="https://cdn.photoswipe.com/photoswipe-demo-images/photos/1/img-2500.jpg" data-lightbox="roadtrip"><img src="https://cdn.photoswipe.com/photoswipe-demo-images/photos/1/img-200.jpg"/></a> <a href="https://cdn.photoswipe.com/photoswipe-demo-images/photos/2/img-2500.jpg" data-lightbox="roadtrip"><img src="https://cdn.photoswipe.com/photoswipe-demo-images/photos/2/img-200.jpg"/></a> <a href="https://cdn.photoswipe.com/photoswipe-demo-images/photos/3/img-2500.jpg" data-lightbox="roadtrip"><img src="https://cdn.photoswipe.com/photoswipe-demo-images/photos/3/img-200.jpg"/></a></p> <hr/> <h2 id="photoswipe"><a href="https://photoswipe.com/">PhotoSwipe</a></h2> <div class="pswp-gallery pswp-gallery--single-column" id="gallery--getting-started"> <a href="https://cdn.photoswipe.com/photoswipe-demo-images/photos/2/img-2500.jpg" data-pswp-width="1669" data-pswp-height="2500" target="_blank"> <img src="https://cdn.photoswipe.com/photoswipe-demo-images/photos/2/img-200.jpg" alt=""/> </a> <a href="https://cdn.photoswipe.com/photoswipe-demo-images/photos/7/img-2500.jpg" data-pswp-width="1875" data-pswp-height="2500" data-cropped="true" target="_blank"> <img src="https://cdn.photoswipe.com/photoswipe-demo-images/photos/7/img-200.jpg" alt=""/> </a> <a href="https://unsplash.com" data-pswp-src="https://cdn.photoswipe.com/photoswipe-demo-images/photos/3/img-2500.jpg" data-pswp-width="2500" data-pswp-height="1666" target="_blank"> <img src="https://cdn.photoswipe.com/photoswipe-demo-images/photos/3/img-200.jpg" alt=""/> </a> <div> <a href="https://cdn.photoswipe.com/photoswipe-demo-images/photos/6/img-2500.jpg" data-pswp-width="2500" data-pswp-height="1667" target="_blank"> <img src="https://cdn.photoswipe.com/photoswipe-demo-images/photos/6/img-200.jpg" alt=""/> </a> </div> </div> <hr/> <h2 id="spotlight-js"><a href="https://nextapps-de.github.io/spotlight/">Spotlight JS</a></h2> <div class="spotlight-group"> <a class="spotlight" href="https://cdn.photoswipe.com/photoswipe-demo-images/photos/1/img-2500.jpg"> <img src="https://cdn.photoswipe.com/photoswipe-demo-images/photos/1/img-200.jpg"/> </a> <a class="spotlight" href="https://cdn.photoswipe.com/photoswipe-demo-images/photos/2/img-2500.jpg"> <img src="https://cdn.photoswipe.com/photoswipe-demo-images/photos/2/img-200.jpg"/> </a> <a class="spotlight" href="https://cdn.photoswipe.com/photoswipe-demo-images/photos/3/img-2500.jpg"> <img src="https://cdn.photoswipe.com/photoswipe-demo-images/photos/3/img-200.jpg"/> </a> </div> <div class="spotlight-group"> <a class="spotlight" href="https://cdn.photoswipe.com/photoswipe-demo-images/photos/4/img-2500.jpg"> <img src="https://cdn.photoswipe.com/photoswipe-demo-images/photos/4/img-200.jpg"/> </a> <a class="spotlight" href="https://cdn.photoswipe.com/photoswipe-demo-images/photos/5/img-2500.jpg"> <img src="https://cdn.photoswipe.com/photoswipe-demo-images/photos/5/img-200.jpg"/> </a> <a class="spotlight" href="https://cdn.photoswipe.com/photoswipe-demo-images/photos/6/img-2500.jpg"> <img src="https://cdn.photoswipe.com/photoswipe-demo-images/photos/6/img-200.jpg"/> </a> </div> <hr/> <h2 id="venobox"><a href="https://veno.es/venobox/">Venobox</a></h2> <p><a class="venobox" data-gall="myGallery" href="https://cdn.photoswipe.com/photoswipe-demo-images/photos/1/img-2500.jpg"><img src="https://cdn.photoswipe.com/photoswipe-demo-images/photos/1/img-200.jpg"/></a> <a class="venobox" data-gall="myGallery" href="https://cdn.photoswipe.com/photoswipe-demo-images/photos/2/img-2500.jpg"><img src="https://cdn.photoswipe.com/photoswipe-demo-images/photos/2/img-200.jpg"/></a> <a class="venobox" data-gall="myGallery" href="https://cdn.photoswipe.com/photoswipe-demo-images/photos/3/img-2500.jpg"><img src="https://cdn.photoswipe.com/photoswipe-demo-images/photos/3/img-200.jpg"/></a></p>]]></content><author><name></name></author><category term="sample-posts"/><category term="formatting"/><category term="images"/><summary type="html"><![CDATA[this is what included image galleries could look like]]></summary></entry><entry><title type="html">a post with tabs</title><link href="https://qingfeiyou.github.io/blog/2024/tabs/" rel="alternate" type="text/html" title="a post with tabs"/><published>2024-05-01T00:32:13+00:00</published><updated>2024-05-01T00:32:13+00:00</updated><id>https://qingfeiyou.github.io/blog/2024/tabs</id><content type="html" xml:base="https://qingfeiyou.github.io/blog/2024/tabs/"><![CDATA[<p>This is how a post with <a href="https://github.com/Ovski4/jekyll-tabs">tabs</a> looks like. Note that the tabs could be used for different purposes, not only for code.</p> <h2 id="first-tabs">First tabs</h2> <p>To add tabs, use the following syntax:</p> <div class="language-liquid highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">{%</span><span class="w"> </span><span class="nt">tabs</span><span class="w"> </span><span class="nv">group-name</span><span class="w"> </span><span class="cp">%}</span>
+<span class="c1"># same padding
+</span><span class="n">pad_h</span><span class="p">,</span> <span class="n">pad_w</span> <span class="o">=</span> <span class="p">(</span><span class="n">kernel_h</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span><span class="p">,</span> <span class="p">(</span><span class="n">kernel_w</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>  <span class="c1"># only works for balanced setup.
+</span>
+<span class="c1"># full padding
+</span><span class="n">pad_h</span><span class="p">,</span> <span class="n">pad_w</span> <span class="o">=</span> <span class="n">kernel_h</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">kernel_w</span> <span class="o">-</span> <span class="mi">1</span>
+</code></pre></div></div> <h3 id="forward-pass-dilation">Dilation</h3> <p>Dilation <strong>expands the kernel by inserting gaps or 0s</strong> between its elements before performing the convolution.</p> <p>It is also one way to downsample or to improve computational efficiency by enlarging the kernel’s receptive field without introducing additional parameters<d-cite key="younesi2024comprehensivesurveyconvolutionsdeep"></d-cite>.</p> <p>Dilation can be applied to any axis, the same ss stride and padding.</p> <ul> <li><code class="language-plaintext highlighter-rouge">dilation_h = 1, dilation_w = 2</code></li> </ul> <figure> <picture> <source class="responsive-img-srcset" srcset="/assets/img/posts/conv-backprop/dilation/conv-forward-dilation-1-2-480.webp 480w,/assets/img/posts/conv-backprop/dilation/conv-forward-dilation-1-2-800.webp 800w,/assets/img/posts/conv-backprop/dilation/conv-forward-dilation-1-2-1400.webp 1400w," type="image/webp" sizes="95vw"/> <img src="/assets/img/posts/conv-backprop/dilation/conv-forward-dilation-1-2.gif" class="img-fluid rounded z-depth-0" width="100%" height="auto" loading="lazy" onerror="this.onerror=null; document.querySelectorAll('.responsive-img-srcset').forEach(function (n) { n.remove(); });"/> </picture> <figcaption class="caption">Dilated Convolution (dilation_h=1, dilation_w=2)</figcaption> </figure> <ul> <li><code class="language-plaintext highlighter-rouge">dilation_h = 2, dilation_w = 1</code></li> </ul> <figure> <picture> <source class="responsive-img-srcset" srcset="/assets/img/posts/conv-backprop/dilation/conv-forward-dilation-2-1-480.webp 480w,/assets/img/posts/conv-backprop/dilation/conv-forward-dilation-2-1-800.webp 800w,/assets/img/posts/conv-backprop/dilation/conv-forward-dilation-2-1-1400.webp 1400w," type="image/webp" sizes="95vw"/> <img src="/assets/img/posts/conv-backprop/dilation/conv-forward-dilation-2-1.gif" class="img-fluid rounded z-depth-0" width="100%" height="auto" loading="lazy" onerror="this.onerror=null; document.querySelectorAll('.responsive-img-srcset').forEach(function (n) { n.remove(); });"/> </picture> <figcaption class="caption">Dilated Convolution (dilation_h=2, dilation_w=1)</figcaption> </figure> <ul> <li><code class="language-plaintext highlighter-rouge">dilation_h = 2, dilation_w = 2</code></li> </ul> <figure> <picture> <source class="responsive-img-srcset" srcset="/assets/img/posts/conv-backprop/dilation/conv-forward-dilation-2-2-480.webp 480w,/assets/img/posts/conv-backprop/dilation/conv-forward-dilation-2-2-800.webp 800w,/assets/img/posts/conv-backprop/dilation/conv-forward-dilation-2-2-1400.webp 1400w," type="image/webp" sizes="95vw"/> <img src="/assets/img/posts/conv-backprop/dilation/conv-forward-dilation-2-2.gif" class="img-fluid rounded z-depth-0" width="100%" height="auto" loading="lazy" onerror="this.onerror=null; document.querySelectorAll('.responsive-img-srcset').forEach(function (n) { n.remove(); });"/> </picture> <figcaption class="caption">Dilated Convolution (dilation_h=2, dilation_w=2)</figcaption> </figure> <p>As padding is applied to the input image, dilation is applied to the <strong>kernel</strong>:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">dilated_kernel</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nf">zeros</span><span class="p">(</span>
+    <span class="p">(</span>
+        <span class="c1"># expanding the kernel by reserving gaps between elements.
+</span>        <span class="n">kernel_h</span> <span class="o">+</span> <span class="p">(</span><span class="n">dilation_h</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">kernel_h</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
+        <span class="n">kernel_w</span> <span class="o">+</span> <span class="p">(</span><span class="n">dilation_w</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">kernel_w</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="p">),</span>
+<span class="p">)</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nf">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">kernel_h</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nf">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">kernel_w</span><span class="p">):</span>
+        <span class="n">dilated_kernel</span><span class="p">[</span><span class="n">i</span> <span class="o">*</span> <span class="n">dilation_h</span><span class="p">,</span> <span class="n">j</span> <span class="o">*</span> <span class="n">dilation_w</span><span class="p">]</span> <span class="o">=</span> <span class="n">kernel</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span>
+</code></pre></div></div> <h3 id="combining-variants">Combining Variants</h3> <p>From now on, we can write our own <code class="language-plaintext highlighter-rouge">conv2d</code> with optional variants.</p> <p>We can see it pads the input image, dilates the kernel, and applies strided convolution:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">conv2d</span><span class="p">(</span><span class="n">input_image</span><span class="p">,</span> <span class="n">kernel</span><span class="p">,</span> <span class="n">stride</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">dilation</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span>
+    <span class="k">assert</span> <span class="nf">len</span><span class="p">(</span><span class="n">input_image</span><span class="p">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="nf">len</span><span class="p">(</span><span class="n">kernel</span><span class="p">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">,</span> <span class="sh">"</span><span class="s">Only 2D matrices are supported.</span><span class="sh">"</span>
 
-<span class="cp">{%</span><span class="w"> </span><span class="nt">tab</span><span class="w"> </span><span class="nv">group-name</span><span class="w"> </span><span class="nv">tab-name-1</span><span class="w"> </span><span class="cp">%}</span>
+    <span class="c1"># Pad Input
+</span>    <span class="n">pad_h</span><span class="p">,</span> <span class="n">pad_w</span> <span class="o">=</span> <span class="nf">extract_variants</span><span class="p">(</span><span class="n">padding</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">input_image</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nf">pad</span><span class="p">(</span><span class="n">input_image</span><span class="p">,</span> <span class="p">((</span><span class="n">pad_h</span><span class="p">,),</span> <span class="p">(</span><span class="n">pad_w</span><span class="p">,)),</span> <span class="n">mode</span><span class="o">=</span><span class="sh">"</span><span class="s">constant</span><span class="sh">"</span><span class="p">,</span> <span class="n">constant_values</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
 
-Content 1
+    <span class="c1"># Dilate Kernel
+</span>    <span class="n">kernel</span> <span class="o">=</span> <span class="nf">dilate</span><span class="p">(</span><span class="n">kernel</span><span class="p">,</span> <span class="n">dilation</span><span class="p">)</span>
 
-<span class="cp">{%</span><span class="w"> </span><span class="nt">endtab</span><span class="w"> </span><span class="cp">%}</span>
+    <span class="c1"># Stride
+</span>    <span class="n">stride_h</span><span class="p">,</span> <span class="n">stride_w</span> <span class="o">=</span> <span class="nf">extract_variants</span><span class="p">(</span><span class="n">stride</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 
-<span class="cp">{%</span><span class="w"> </span><span class="nt">tab</span><span class="w"> </span><span class="nv">group-name</span><span class="w"> </span><span class="nv">tab-name-2</span><span class="w"> </span><span class="cp">%}</span>
+    <span class="c1"># Output
+</span>    <span class="n">input_image_h</span><span class="p">,</span> <span class="n">input_image_w</span> <span class="o">=</span> <span class="n">input_image</span><span class="p">.</span><span class="n">shape</span>
+    <span class="n">kernel_h</span><span class="p">,</span> <span class="n">kernel_w</span> <span class="o">=</span> <span class="n">kernel</span><span class="p">.</span><span class="n">shape</span>
+    <span class="n">output_h</span> <span class="o">=</span> <span class="p">(</span><span class="n">input_image_h</span> <span class="o">-</span> <span class="n">kernel_h</span><span class="p">)</span> <span class="o">//</span> <span class="n">stride_h</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="n">output_w</span> <span class="o">=</span> <span class="p">(</span><span class="n">input_image_w</span> <span class="o">-</span> <span class="n">kernel_w</span><span class="p">)</span> <span class="o">//</span> <span class="n">stride_w</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="n">output</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nf">zeros</span><span class="p">((</span><span class="n">output_h</span><span class="p">,</span> <span class="n">output_w</span><span class="p">))</span>
 
-Content 2
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nf">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">output_h</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nf">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">output_w</span><span class="p">):</span>
+            <span class="n">row</span> <span class="o">=</span> <span class="n">i</span> <span class="o">*</span> <span class="n">stride_h</span>
+            <span class="n">col</span> <span class="o">=</span> <span class="n">j</span> <span class="o">*</span> <span class="n">stride_w</span>
+            <span class="n">output</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nf">sum</span><span class="p">(</span><span class="n">input_image</span><span class="p">[</span><span class="n">row</span> <span class="p">:</span> <span class="n">row</span> <span class="o">+</span> <span class="n">kernel_h</span><span class="p">,</span> <span class="n">col</span> <span class="p">:</span> <span class="n">col</span> <span class="o">+</span> <span class="n">kernel_w</span><span class="p">]</span> <span class="o">*</span> <span class="n">kernel</span><span class="p">)</span>
 
-<span class="cp">{%</span><span class="w"> </span><span class="nt">endtab</span><span class="w"> </span><span class="cp">%}</span>
+    <span class="k">return</span> <span class="n">output</span>
+</code></pre></div></div> <p>where <code class="language-plaintext highlighter-rouge">dilate</code> looks like:</p> <details><summary>Click here to see the <code class="language-plaintext highlighter-rouge">dilate</code> function.</summary> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">dilate</span><span class="p">(</span><span class="n">kernel</span><span class="p">,</span> <span class="n">dilation</span><span class="p">):</span>
+    <span class="n">dilation_h</span><span class="p">,</span> <span class="n">dilation_w</span> <span class="o">=</span> <span class="nf">extract_variants</span><span class="p">(</span><span class="n">dilation</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">kernel_h</span><span class="p">,</span> <span class="n">kernel_w</span> <span class="o">=</span> <span class="n">kernel</span><span class="p">.</span><span class="n">shape</span>
+    <span class="n">dilated_kernel</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nf">zeros</span><span class="p">(</span>
+        <span class="p">(</span>
+            <span class="n">kernel_h</span> <span class="o">+</span> <span class="p">(</span><span class="n">dilation_h</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">kernel_h</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
+            <span class="n">kernel_w</span> <span class="o">+</span> <span class="p">(</span><span class="n">dilation_w</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">kernel_w</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nf">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">kernel_h</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nf">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">kernel_w</span><span class="p">):</span>
+            <span class="n">dilated_kernel</span><span class="p">[</span><span class="n">i</span> <span class="o">*</span> <span class="n">dilation_h</span><span class="p">,</span> <span class="n">j</span> <span class="o">*</span> <span class="n">dilation_w</span><span class="p">]</span> <span class="o">=</span> <span class="n">kernel</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span>
 
-<span class="cp">{%</span><span class="w"> </span><span class="nt">endtabs</span><span class="w"> </span><span class="cp">%}</span>
-</code></pre></div></div> <p>With this you can generate visualizations like:</p> <ul id="log" class="tab" data-tab="d2a7cd0a-f9b3-4f87-b047-43a3cb30696b" data-name="log"> <li class="active" id="log-php"> <a href="#">php </a> </li> <li id="log-js"> <a href="#">js </a> </li> <li id="log-ruby"> <a href="#">ruby </a> </li> </ul> <ul class="tab-content" id="d2a7cd0a-f9b3-4f87-b047-43a3cb30696b" data-name="log"> <li class="active"> <div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">var_dump</span><span class="p">(</span><span class="s1">'hello'</span><span class="p">);</span>
-</code></pre></div></div> </li> <li> <div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nx">console</span><span class="p">.</span><span class="nf">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">hello</span><span class="dl">"</span><span class="p">);</span>
-</code></pre></div></div> </li> <li> <div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nx">pputs</span> <span class="dl">'</span><span class="s1">hello</span><span class="dl">'</span>
-</code></pre></div></div> </li> </ul> <h2 id="another-example">Another example</h2> <ul id="data-struct" class="tab" data-tab="753ab280-f578-45a8-979f-2953bd5f4355" data-name="data-struct"> <li class="active" id="data-struct-yaml"> <a href="#">yaml </a> </li> <li id="data-struct-json"> <a href="#">json </a> </li> </ul> <ul class="tab-content" id="753ab280-f578-45a8-979f-2953bd5f4355" data-name="data-struct"> <li class="active"> <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">hello</span><span class="pi">:</span>
-  <span class="pi">-</span> <span class="s2">"</span><span class="s">whatsup"</span>
-  <span class="pi">-</span> <span class="s2">"</span><span class="s">hi"</span>
-</code></pre></div></div> </li> <li> <div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
-  </span><span class="nl">"hello"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"whatsup"</span><span class="p">,</span><span class="w"> </span><span class="s2">"hi"</span><span class="p">]</span><span class="w">
-</span><span class="p">}</span><span class="w">
-</span></code></pre></div></div> </li> </ul> <h2 id="tabs-for-something-else">Tabs for something else</h2> <ul id="something-else" class="tab" data-tab="86227ccb-ce5a-4ce3-b5bb-b9dd1242967b" data-name="something-else"> <li class="active" id="something-else-text"> <a href="#">text </a> </li> <li id="something-else-quote"> <a href="#">quote </a> </li> <li id="something-else-list"> <a href="#">list </a> </li> </ul> <ul class="tab-content" id="86227ccb-ce5a-4ce3-b5bb-b9dd1242967b" data-name="something-else"> <li class="active"> <p>Regular text</p> </li> <li> <blockquote> <p>A quote</p> </blockquote> </li> <li> <p>Hipster list</p> <ul> <li>brunch</li> <li>fixie</li> <li>raybans</li> <li>messenger bag</li> </ul> </li> </ul>]]></content><author><name></name></author><category term="sample-posts"/><category term="formatting"/><category term="code"/><summary type="html"><![CDATA[this is what included tabs in a post could look like]]></summary></entry><entry><title type="html">a post with typograms</title><link href="https://qingfeiyou.github.io/blog/2024/typograms/" rel="alternate" type="text/html" title="a post with typograms"/><published>2024-04-29T23:36:10+00:00</published><updated>2024-04-29T23:36:10+00:00</updated><id>https://qingfeiyou.github.io/blog/2024/typograms</id><content type="html" xml:base="https://qingfeiyou.github.io/blog/2024/typograms/"><![CDATA[<p>This is an example post with some <a href="https://github.com/google/typograms/">typograms</a> code.</p> <div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">```</span><span class="nl">typograms
-</span><span class="sb">+----+
-|    |---&gt; My first diagram!
-+----+</span>
-<span class="p">```</span>
-</code></pre></div></div> <p>Which generates:</p> <pre><code class="language-typograms">+----+
-|    |---&gt; My first diagram!
-+----+
-</code></pre> <p>Another example:</p> <div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">```</span><span class="nl">typograms
-</span><span class="sb">.------------------------.
-|.----------------------.|
-||"https://example.com" ||
-|'----------------------'|
-| ______________________ |
-||                      ||
-||   Welcome!           ||
-||                      ||
-||                      ||
-||  .----------------.  ||
-||  | username       |  ||
-||  '----------------'  ||
-||  .----------------.  ||
-||  |"*******"       |  ||
-||  '----------------'  ||
-||                      ||
-||  .----------------.  ||
-||  |   "Sign-up"    |  ||
-||  '----------------'  ||
-||                      ||
-|+----------------------+|
-.------------------------.</span>
-<span class="p">```</span>
-</code></pre></div></div> <p>which generates:</p> <pre><code class="language-typograms">.------------------------.
-|.----------------------.|
-||"https://example.com" ||
-|'----------------------'|
-| ______________________ |
-||                      ||
-||   Welcome!           ||
-||                      ||
-||                      ||
-||  .----------------.  ||
-||  | username       |  ||
-||  '----------------'  ||
-||  .----------------.  ||
-||  |"*******"       |  ||
-||  '----------------'  ||
-||                      ||
-||  .----------------.  ||
-||  |   "Sign-up"    |  ||
-||  '----------------'  ||
-||                      ||
-|+----------------------+|
-.------------------------.
-</code></pre> <p>For more examples, check out the <a href="https://google.github.io/typograms/#examples">typograms documentation</a>.</p>]]></content><author><name></name></author><category term="sample-posts"/><category term="formatting"/><category term="diagrams"/><summary type="html"><![CDATA[this is what included typograms code could look like]]></summary></entry><entry><title type="html">a post that can be cited</title><link href="https://qingfeiyou.github.io/blog/2024/post-citation/" rel="alternate" type="text/html" title="a post that can be cited"/><published>2024-04-28T15:06:00+00:00</published><updated>2024-04-28T15:06:00+00:00</updated><id>https://qingfeiyou.github.io/blog/2024/post-citation</id><content type="html" xml:base="https://qingfeiyou.github.io/blog/2024/post-citation/"><![CDATA[<p>This is an example post that can be cited. The content of the post ends here, while the citation information is automatically provided below. The only thing needed is for you to set the <code class="language-plaintext highlighter-rouge">citation</code> key in the front matter to <code class="language-plaintext highlighter-rouge">true</code>.</p>]]></content><author><name></name></author><category term="sample-posts"/><category term="formatting"/><category term="citation"/><summary type="html"><![CDATA[this is what a post that can be cited looks like]]></summary></entry><entry><title type="html">a post with pseudo code</title><link href="https://qingfeiyou.github.io/blog/2024/pseudocode/" rel="alternate" type="text/html" title="a post with pseudo code"/><published>2024-04-15T00:01:00+00:00</published><updated>2024-04-15T00:01:00+00:00</updated><id>https://qingfeiyou.github.io/blog/2024/pseudocode</id><content type="html" xml:base="https://qingfeiyou.github.io/blog/2024/pseudocode/"><![CDATA[<p>This is an example post with some pseudo code rendered by <a href="https://github.com/SaswatPadhi/pseudocode.js">pseudocode</a>. The example presented here is the same as the one in the <a href="https://saswat.padhi.me/pseudocode.js/">pseudocode.js</a> documentation, with only one simple but important change: everytime you would use <code class="language-plaintext highlighter-rouge">$</code>, you should use <code class="language-plaintext highlighter-rouge">$$</code> instead. Also, note that the <code class="language-plaintext highlighter-rouge">pseudocode</code> key in the front matter is set to <code class="language-plaintext highlighter-rouge">true</code> to enable the rendering of pseudo code. As an example, using this code:</p> <div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">```</span><span class="nl">pseudocode
-</span><span class="sb">% This quicksort algorithm is extracted from Chapter 7, Introduction to Algorithms (3rd edition)
-\begin{algorithm}
-\caption{Quicksort}
-\begin{algorithmic}
-\PROCEDURE{Quicksort}{$$A, p, r$$}
-    \IF{$$p &lt; r$$}
-        \STATE $$q = $$ \CALL{Partition}{$$A, p, r$$}
-        \STATE \CALL{Quicksort}{$$A, p, q - 1$$}
-        \STATE \CALL{Quicksort}{$$A, q + 1, r$$}
-    \ENDIF
-\ENDPROCEDURE
-\PROCEDURE{Partition}{$$A, p, r$$}
-    \STATE $$x = A[r]$$
-    \STATE $$i = p - 1$$
-    \FOR{$$j = p$$ \TO $$r - 1$$}
-        \IF{$$A[j] &lt; x$$}
-            \STATE $$i = i + 1$$
-            \STATE exchange
-            $$A[i]$$ with $$A[j]$$
-        \ENDIF
-        \STATE exchange $$A[i]$$ with $$A[r]$$
-    \ENDFOR
-\ENDPROCEDURE
-\end{algorithmic}
-\end{algorithm}</span>
-<span class="p">```</span>
-</code></pre></div></div> <p>Generates:</p> <pre><code class="language-pseudocode">% This quicksort algorithm is extracted from Chapter 7, Introduction to Algorithms (3rd edition)
-\begin{algorithm}
-\caption{Quicksort}
-\begin{algorithmic}
-\PROCEDURE{Quicksort}{$$A, p, r$$}
-    \IF{$$p &lt; r$$}
-        \STATE $$q = $$ \CALL{Partition}{$$A, p, r$$}
-        \STATE \CALL{Quicksort}{$$A, p, q - 1$$}
-        \STATE \CALL{Quicksort}{$$A, q + 1, r$$}
-    \ENDIF
-\ENDPROCEDURE
-\PROCEDURE{Partition}{$$A, p, r$$}
-    \STATE $$x = A[r]$$
-    \STATE $$i = p - 1$$
-    \FOR{$$j = p$$ \TO $$r - 1$$}
-        \IF{$$A[j] &lt; x$$}
-            \STATE $$i = i + 1$$
-            \STATE exchange
-            $$A[i]$$ with $$A[j]$$
-        \ENDIF
-        \STATE exchange $$A[i]$$ with $$A[r]$$
-    \ENDFOR
-\ENDPROCEDURE
-\end{algorithmic}
-\end{algorithm}
-</code></pre>]]></content><author><name></name></author><category term="sample-posts"/><category term="formatting"/><category term="code"/><summary type="html"><![CDATA[this is what included pseudo code could look like]]></summary></entry><entry><title type="html">a post with code diff</title><link href="https://qingfeiyou.github.io/blog/2024/code-diff/" rel="alternate" type="text/html" title="a post with code diff"/><published>2024-01-27T19:22:00+00:00</published><updated>2024-01-27T19:22:00+00:00</updated><id>https://qingfeiyou.github.io/blog/2024/code-diff</id><content type="html" xml:base="https://qingfeiyou.github.io/blog/2024/code-diff/"><![CDATA[<p>You can display diff code by using the regular markdown syntax:</p> <div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">```</span><span class="nl">diff
-</span><span class="gh">diff --git a/sample.js b/sample.js
-index 0000001..0ddf2ba
-</span><span class="gd">--- a/sample.js
-</span><span class="gi">+++ b/sample.js
-</span><span class="p">@@ -1 +1 @@</span>
-<span class="gd">-console.log("Hello World!")
-</span><span class="gi">+console.log("Hello from Diff2Html!")</span>
-<span class="p">```</span>
-</code></pre></div></div> <p>Which generates:</p> <div class="language-diff highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="gh">diff --git a/sample.js b/sample.js
-index 0000001..0ddf2ba
-</span><span class="gd">--- a/sample.js
-</span><span class="gi">+++ b/sample.js
-</span><span class="p">@@ -1 +1 @@</span>
-<span class="gd">-console.log("Hello World!")
-</span><span class="gi">+console.log("Hello from Diff2Html!")
-</span></code></pre></div></div> <p>But this is difficult to read, specially if you have a large diff. You can use <a href="https://diff2html.xyz/">diff2html</a> to display a more readable version of the diff. For this, just use <code class="language-plaintext highlighter-rouge">diff2html</code> instead of <code class="language-plaintext highlighter-rouge">diff</code> for the code block language:</p> <div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">```</span><span class="nl">diff2html
-</span><span class="sb">diff --git a/sample.js b/sample.js
-index 0000001..0ddf2ba
---- a/sample.js
-+++ b/sample.js
-@@ -1 +1 @@
--console.log("Hello World!")
-+console.log("Hello from Diff2Html!")</span>
-<span class="p">```</span>
-</code></pre></div></div> <p>If we use a longer example, for example <a href="https://github.com/rtfpessoa/diff2html/commit/c2c253d3e3f8b8b267f551e659f72b44ca2ac927">this commit from diff2html</a>, it will generate the following output:</p> <pre><code class="language-diff2html">From 2aaae31cc2a37bfff83430c2c914b140bee59b6a Mon Sep 17 00:00:00 2001
-From: Rodrigo Fernandes &lt;rtfrodrigo@gmail.com&gt;
-Date: Sun, 9 Oct 2016 16:41:54 +0100
-Subject: [PATCH 1/2] Initial template override support
+    <span class="k">return</span> <span class="n">dilated_kernel</span>
+</code></pre></div></div> </details> <p>The function <code class="language-plaintext highlighter-rouge">extract_variants</code> gets the horizontal and vertical values of the stride/padding/dilation: (simplified version though - no padding mode is supported - as the goal of this blog is to explain the backward pass of the convolution with variants)</p> <details><summary>Click here to see the <code class="language-plaintext highlighter-rouge">extract_variants</code> help function:</summary> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">extract_variants</span><span class="p">(</span><span class="n">variants</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">variants</span><span class="p">:</span>
+        <span class="n">h</span> <span class="o">=</span> <span class="n">w</span> <span class="o">=</span> <span class="n">default</span>
+    <span class="k">elif</span> <span class="nf">isinstance</span><span class="p">(</span><span class="n">variants</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="n">h</span> <span class="o">=</span> <span class="n">w</span> <span class="o">=</span> <span class="n">variants</span>
+    <span class="k">elif</span> <span class="nf">len</span><span class="p">(</span><span class="n">variants</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="n">h</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">variants</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="nc">Exception</span><span class="p">(</span><span class="sa">f</span><span class="sh">"</span><span class="s">Unsupported variants: </span><span class="si">{</span><span class="n">variants</span><span class="si">}</span><span class="s">.</span><span class="sh">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">h</span><span class="p">,</span> <span class="n">w</span>
+</code></pre></div></div> </details> <details><summary>Click here to see PyTorch verification:</summary> <p>We verify with PyTorch:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="kn">import</span> <span class="n">torch</span>
+<span class="kn">import</span> <span class="n">torch.nn.functional</span> <span class="k">as</span> <span class="n">F</span>
 
----
- scripts/hulk.js                    |  4 ++--
- src/diff2html.js                   |  3 +--
- src/file-list-printer.js           | 11 ++++++++---
- src/hoganjs-utils.js               | 29 +++++++++++++++++------------
- src/html-printer.js                |  6 ++++++
- src/line-by-line-printer.js        |  6 +++++-
- src/side-by-side-printer.js        |  6 +++++-
- test/file-list-printer-tests.js    |  2 +-
- test/hogan-cache-tests.js          | 18 +++++++++++++++---
- test/line-by-line-tests.js         |  3 +--
- test/side-by-side-printer-tests.js |  3 +--
- 11 files changed, 62 insertions(+), 29 deletions(-)
 
-diff --git a/scripts/hulk.js b/scripts/hulk.js
-index 5a793c18..a4b1a4d5 100755
---- a/scripts/hulk.js
-+++ b/scripts/hulk.js
-@@ -173,11 +173,11 @@ function namespace(name) {
- // write a template foreach file that matches template extension
- templates = extractFiles(options.argv.remain)
-   .map(function(file) {
--    var openedFile = fs.readFileSync(file, 'utf-8');
-+    var openedFile = fs.readFileSync(file, 'utf-8').trim();
-     var name;
-     if (!openedFile) return;
-     name = namespace(path.basename(file).replace(/\..*$/, ''));
--    openedFile = removeByteOrderMark(openedFile.trim());
-+    openedFile = removeByteOrderMark(openedFile);
-     openedFile = wrap(file, name, openedFile);
-     if (!options.outputdir) return openedFile;
-     fs.writeFileSync(path.join(options.outputdir, name + '.js')
-diff --git a/src/diff2html.js b/src/diff2html.js
-index 21b0119e..64e138f5 100644
---- a/src/diff2html.js
-+++ b/src/diff2html.js
-@@ -7,7 +7,6 @@
+<span class="n">input_h</span><span class="p">,</span> <span class="n">input_w</span> <span class="o">=</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">7</span>
+<span class="n">kernel_h</span><span class="p">,</span> <span class="n">kernel_w</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span>
 
- (function() {
-   var diffParser = require('./diff-parser.js').DiffParser;
--  var fileLister = require('./file-list-printer.js').FileListPrinter;
-   var htmlPrinter = require('./html-printer.js').HtmlPrinter;
+<span class="n">input_image</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="nf">randn</span><span class="p">(</span><span class="n">input_h</span><span class="p">,</span> <span class="n">input_w</span><span class="p">).</span><span class="nf">astype</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="n">kernel</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="nf">randn</span><span class="p">(</span><span class="n">kernel_h</span><span class="p">,</span> <span class="n">kernel_w</span><span class="p">).</span><span class="nf">astype</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">float32</span><span class="p">)</span>
 
-   function Diff2Html() {
-@@ -43,7 +42,7 @@
+<span class="n">input_image_tensor</span> <span class="o">=</span> <span class="n">torch</span><span class="p">.</span><span class="nf">tensor</span><span class="p">(</span>
+    <span class="n">input_image</span><span class="p">.</span><span class="nf">reshape</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">input_h</span><span class="p">,</span> <span class="n">input_w</span><span class="p">),</span>
+    <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="p">.</span><span class="n">float32</span><span class="p">,</span>
+    <span class="n">requires_grad</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">kernel_tensor</span> <span class="o">=</span> <span class="n">torch</span><span class="p">.</span><span class="nf">tensor</span><span class="p">(</span>
+    <span class="n">kernel</span><span class="p">.</span><span class="nf">reshape</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">kernel_h</span><span class="p">,</span> <span class="n">kernel_w</span><span class="p">),</span>
+    <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="p">.</span><span class="n">float32</span><span class="p">,</span>
+    <span class="n">requires_grad</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span>
+<span class="p">)</span>
 
-     var fileList = '';
-     if (configOrEmpty.showFiles === true) {
--      fileList = fileLister.generateFileList(diffJson, configOrEmpty);
-+      fileList = htmlPrinter.generateFileListSummary(diffJson, configOrEmpty);
-     }
+<span class="c1"># Basic setting - no variants
+</span><span class="nf">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="nf">allclose</span><span class="p">(</span><span class="nf">conv2d</span><span class="p">(</span><span class="n">input_image</span><span class="p">,</span> <span class="n">kernel</span><span class="p">),</span> <span class="n">F</span><span class="p">.</span><span class="nf">conv2d</span><span class="p">(</span><span class="n">input_image_tensor</span><span class="p">,</span> <span class="n">kernel_tensor</span><span class="p">).</span><span class="nf">detach</span><span class="p">().</span><span class="nf">numpy</span><span class="p">()))</span>
 
-     var diffOutput = '';
-diff --git a/src/file-list-printer.js b/src/file-list-printer.js
-index e408d9b2..1e0a2c61 100644
---- a/src/file-list-printer.js
-+++ b/src/file-list-printer.js
-@@ -8,11 +8,16 @@
- (function() {
-   var printerUtils = require('./printer-utils.js').PrinterUtils;
+<span class="c1"># Apply variants
+</span><span class="nf">print</span><span class="p">(</span>
+    <span class="n">np</span><span class="p">.</span><span class="nf">allclose</span><span class="p">(</span>
+        <span class="nf">conv2d</span><span class="p">(</span><span class="n">input_image</span><span class="p">,</span> <span class="n">kernel</span><span class="p">,</span> <span class="n">stride</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">padding</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">dilation</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span>
+        <span class="n">F</span><span class="p">.</span><span class="nf">conv2d</span><span class="p">(</span><span class="n">input_image_tensor</span><span class="p">,</span> <span class="n">kernel_tensor</span><span class="p">,</span> <span class="n">stride</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">padding</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">dilation</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">)).</span><span class="nf">detach</span><span class="p">().</span><span class="nf">numpy</span><span class="p">(),</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+</code></pre></div></div> </details> <p>We will see that writing our own <code class="language-plaintext highlighter-rouge">conv2d</code> helps verifying the gradients below.</p> <h2 id="backward-pass">Backward Pass</h2> <h3 id="gradients-of-strided-convolution">Gradients of Strided Convolution</h3> <p>To see how gradients of the kernel and the input image look like in a strided convolution, we will take <code class="language-plaintext highlighter-rouge">(stride_h, stride_w) = (2, 2)</code> as an example.</p> <p>We will reuse the same approach in the previous blog - (1) look at an individual cell, (2) check which elements it multiplies in the forward pass, (3) get its gradients, and (4) use the same way to other cells the entire matrix.</p> <h4 id="kernel">Kernel</h4> <p>Taking the top-left cell in the kernel $kernel[0, 0]$ as an example, we can see there are 6 elements in the input image (highlighted) that have multiplied with this cell:</p> <figure> <picture> <source class="responsive-img-srcset" srcset="/assets/img/posts/conv-backprop/stride/conv-forward-stride-2-2-kernel-0-480.webp 480w,/assets/img/posts/conv-backprop/stride/conv-forward-stride-2-2-kernel-0-800.webp 800w,/assets/img/posts/conv-backprop/stride/conv-forward-stride-2-2-kernel-0-1400.webp 1400w," type="image/webp" sizes="95vw"/> <img src="/assets/img/posts/conv-backprop/stride/conv-forward-stride-2-2-kernel-0.png" class="img-fluid rounded z-depth-0" width="100%" height="auto" loading="lazy" onerror="this.onerror=null; document.querySelectorAll('.responsive-img-srcset').forEach(function (n) { n.remove(); });"/> </picture> <figcaption class="caption">Elements of the input image that multiplies with the 1st cell in the kernel (stride_h=2, stride_w=2)</figcaption> </figure> <p>The results are scattered into each cell of the output:</p> <ul> <li> \[\begin{align*} input\_image [0, 0] * kernel [0, 0] \Rightarrow output [0, 0] \end{align*}\] </li> <li> \[\begin{align*} input\_image [0, 2] * kernel [0, 0] \Rightarrow output [0, 1] \end{align*}\] </li> <li> \[\begin{align*} input\_image [0, 4] * kernel [0, 0] \Rightarrow output [0, 2] \end{align*}\] </li> <li> \[\begin{align*} input\_image [2, 0] * kernel [0, 0] \Rightarrow output [1, 0] \end{align*}\] </li> <li> \[\begin{align*} input\_image [2, 2] * kernel [0, 0] \Rightarrow output [1, 1] \end{align*}\] </li> <li> \[\begin{align*} input\_image [2, 4] * kernel [0, 0] \Rightarrow output [1, 2] \end{align*}\] </li> </ul> <p>Thus, the gradient of the top-left cell in the kernel is the sum of 6 terms (“<em>A scattering in the forward pass leads to reduction of gradients in the backward pass.</em>”):</p> \[\begin{align*} d\_kernel[0, 0] &amp;= d\_input\_image[0, 0] * d\_output[0, 0] \\ &amp;+ d\_input\_image[0, 2] * d\_output[0, 1] \\ &amp;+ d\_input\_image[0, 4] * d\_output[0, 2] \\ &amp;+ d\_input\_image[2, 0] * d\_output[1, 0] \\ &amp;+ d\_input\_image[2, 2] * d\_output[1, 1] \\ &amp;+ d\_input\_image[2, 4] * d\_output[1, 2] \end{align*}\] <p>Representing it in an element-wise multiplication form:</p> <figure> <picture> <source class="responsive-img-srcset" srcset="/assets/img/posts/conv-backprop/stride/conv-backward-stride-2-2-kernel-0-480.webp 480w,/assets/img/posts/conv-backprop/stride/conv-backward-stride-2-2-kernel-0-800.webp 800w,/assets/img/posts/conv-backprop/stride/conv-backward-stride-2-2-kernel-0-1400.webp 1400w," type="image/webp" sizes="95vw"/> <img src="/assets/img/posts/conv-backprop/stride/conv-backward-stride-2-2-kernel-0.png" class="img-fluid rounded z-depth-0" width="100%" height="auto" loading="lazy" onerror="this.onerror=null; document.querySelectorAll('.responsive-img-srcset').forEach(function (n) { n.remove(); });"/> </picture> <figcaption class="caption">The gradient of kernel[0, 0] in an element-wise multipliation form.</figcaption> </figure> <p>Comparing it to the <a href="/blog/2026/cnn-backprop/#gradient-kernel-inspection">gradient of the kernel when stride is 0</a>, we can see that they look similar, only that now the kernel is dilated by <code class="language-plaintext highlighter-rouge">(2, 2)</code>.</p> <p>Following this way, we get the gradient of all the rest cells in the kernel:</p> <figure> <picture> <source class="responsive-img-srcset" srcset="/assets/img/posts/conv-backprop/stride/conv-backward-stride-2-2-kernel-480.webp 480w,/assets/img/posts/conv-backprop/stride/conv-backward-stride-2-2-kernel-800.webp 800w,/assets/img/posts/conv-backprop/stride/conv-backward-stride-2-2-kernel-1400.webp 1400w," type="image/webp" sizes="95vw"/> <img src="/assets/img/posts/conv-backprop/stride/conv-backward-stride-2-2-kernel.gif" class="img-fluid rounded z-depth-0" width="100%" height="auto" loading="lazy" onerror="this.onerror=null; document.querySelectorAll('.responsive-img-srcset').forEach(function (n) { n.remove(); });"/> </picture> <figcaption class="caption">The gradient of kernel in an convolution form.</figcaption> </figure> <p>Looking at it with <a href="#forward-pass-dilation">the dilation</a> above, we can conclude:</p> <blockquote> <p>The gradient of kernel in a strided convolution is the dilated convolution of the input image and the gradient of the output.</p> </blockquote> <p>Let’s verify with PyTorch:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">stride_h</span><span class="p">,</span> <span class="n">stride_w</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span>
 
--  var hoganUtils = require('./hoganjs-utils.js').HoganJsUtils;
-+  var hoganUtils;
-+
-   var baseTemplatesPath = 'file-summary';
-   var iconsBaseTemplatesPath = 'icon';
+<span class="n">ref</span> <span class="o">=</span> <span class="n">F</span><span class="p">.</span><span class="nf">conv2d</span><span class="p">(</span><span class="n">input_image_tensor</span><span class="p">,</span> <span class="n">kernel_tensor</span><span class="p">,</span> <span class="n">stride</span><span class="o">=</span><span class="p">(</span><span class="n">stride_h</span><span class="p">,</span> <span class="n">stride_w</span><span class="p">))</span>
+<span class="n">ref</span><span class="p">.</span><span class="nf">retain_grad</span><span class="p">()</span>
 
--  function FileListPrinter() {
-+  function FileListPrinter(config) {
-+    this.config = config;
-+
-+    var HoganJsUtils = require('./hoganjs-utils.js').HoganJsUtils;
-+    hoganUtils = new HoganJsUtils(config);
-   }
+<span class="c1"># forward pass
+</span><span class="n">output</span> <span class="o">=</span> <span class="nf">conv2d</span><span class="p">(</span><span class="n">input_image</span><span class="p">,</span> <span class="n">kernel</span><span class="p">,</span> <span class="n">stride</span><span class="o">=</span><span class="p">(</span><span class="n">stride_h</span><span class="p">,</span> <span class="n">stride_w</span><span class="p">))</span>
+<span class="nf">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="nf">allclose</span><span class="p">(</span><span class="n">output</span><span class="p">,</span> <span class="n">ref</span><span class="p">.</span><span class="n">data</span><span class="p">.</span><span class="nf">detach</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">].</span><span class="nf">numpy</span><span class="p">()))</span>
 
-   FileListPrinter.prototype.generateFileList = function(diffFiles) {
-@@ -38,5 +43,5 @@
-     });
-   };
+<span class="c1"># backward pass
+</span><span class="n">loss</span> <span class="o">=</span> <span class="n">torch</span><span class="p">.</span><span class="nf">sum</span><span class="p">(</span><span class="n">ref</span><span class="p">)</span>
+<span class="n">loss</span><span class="p">.</span><span class="nf">backward</span><span class="p">()</span>
 
--  module.exports.FileListPrinter = new FileListPrinter();
-+  module.exports.FileListPrinter = FileListPrinter;
- })();
-diff --git a/src/hoganjs-utils.js b/src/hoganjs-utils.js
-index 9949e5fa..0dda08d7 100644
---- a/src/hoganjs-utils.js
-+++ b/src/hoganjs-utils.js
-@@ -8,18 +8,19 @@
- (function() {
-   var fs = require('fs');
-   var path = require('path');
--
-   var hogan = require('hogan.js');
+<span class="n">d_output</span> <span class="o">=</span> <span class="n">ref</span><span class="p">.</span><span class="n">grad</span><span class="p">.</span><span class="nf">detach</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">].</span><span class="nf">numpy</span><span class="p">()</span>
+<span class="c1"># stride in forward pass -&gt; dilation in backward pass
+</span><span class="n">d_kernel</span> <span class="o">=</span> <span class="nf">conv2d</span><span class="p">(</span><span class="n">input_image</span><span class="p">,</span> <span class="n">d_output</span><span class="p">,</span> <span class="n">dilation</span><span class="o">=</span><span class="p">(</span><span class="n">stride_h</span><span class="p">,</span> <span class="n">stride_w</span><span class="p">))</span>
+<span class="nf">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="nf">allclose</span><span class="p">(</span><span class="n">d_kernel</span><span class="p">,</span> <span class="n">kernel_tensor</span><span class="p">.</span><span class="n">grad</span><span class="p">.</span><span class="nf">detach</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">].</span><span class="nf">numpy</span><span class="p">()))</span>  <span class="c1"># True
+</span></code></pre></div></div> <p><br/></p> <h4 id="input-image">Input Image</h4> <ul> <li> <p>$ d\_input\_image[0, 0] $</p> <p>The top-left cell in the input image only multiplies with $kernel[0, 0]$ in the forward pass:</p> \[\begin{align*} input\_image[0, 0] * kernel[0, 0] \Rightarrow output[0, 0] \end{align*}\] <p><img src="/assets/img/posts/conv-backprop/stride/conv-forward-stride-2-2-input-image-0.png" alt="conv-forward-stride-2-2-input-image-0"/></p> <p>Thus, its gradient $ d\_input\_image[0, 0] = d\_output[0, 0] * kernel[0, 0] $.</p> </li> <li> <p>$d\_input\_image[0, 1]$</p> <p>The next cell also only multiplies one element from the kernel in the forward pass:</p> \[\begin{align*} input\_image[0, 1] * kernel[0, 1] \Rightarrow output[0, 0] \end{align*}\] <p><img src="/assets/img/posts/conv-backprop/stride/conv-forward-stride-2-2-input-image-1.png" alt="conv-forward-stride-2-2-input-image-1"/></p> <p>Its gradient $ d\_input\_image[0, 1] = d\_output[0, 1] * kernel[0, 0] $.</p> </li> <li> <p>$d\_input\_image[0, 2]$</p> <p>This cell is involved in two multiplications:</p> \[\begin{align*} input\_image[0, 2] * kernel[0, 2] \Rightarrow output[0, 0] \end{align*}\] <p><img src="/assets/img/posts/conv-backprop/stride/conv-forward-stride-2-2-input-image-2-0.png" alt="conv-forward-stride-2-2-input-image-2-0"/></p> <p>and</p> \[\begin{align*} input\_image[0, 2] * kernel[0, 0] \Rightarrow output[0, 1] \end{align*}\] <p><img src="/assets/img/posts/conv-backprop/stride/conv-forward-stride-2-2-input-image-2-1.png" alt="conv-forward-stride-2-2-input-image-2-1"/></p> <p>Its gradient is the sum of two terms:</p> \[\begin{align*} d\_input\_image[0, 2] &amp;= d\_output[0, 0] * kernel[0, 2] \\ &amp;+ d\_output[0, 1] * kernel[0, 0] \end{align*}\] </li> <li> <p>$ d\_input\_image[2, 2] $</p> <p>This cell is involved in four multiplications:</p> <ul> <li>$ input\_image[2, 2] * kernel[2, 2] \Rightarrow output[0, 0] $</li> </ul> <p><img src="/assets/img/posts/conv-backprop/stride/conv-forward-stride-2-2-input-image-8-0.png" alt="conv-forward-stride-2-2-input-8-0"/></p> <ul> <li>$ input\_image[2, 2] * kernel[2, 0] \Rightarrow output[0, 1] $</li> </ul> <p><img src="/assets/img/posts/conv-backprop/stride/conv-forward-stride-2-2-input-image-8-1.png" alt="conv-forward-stride-2-2-input-8-1"/></p> <ul> <li> <p>$ input\_image[2, 2] * kernel[0, 2] \Rightarrow output[1, 0] $ <img src="/assets/img/posts/conv-backprop/stride/conv-forward-stride-2-2-input-image-8-2.png" alt="conv-forward-stride-2-2-input-8-2"/></p> </li> <li> <p>$ input\_image[2, 2] * kernel[0, 0] \Rightarrow output[1, 1] $ <img src="/assets/img/posts/conv-backprop/stride/conv-forward-stride-2-2-input-image-8-3.png" alt="conv-forward-stride-2-2-input-8-3"/></p> </li> </ul> <p>Putting them all together:</p> <p><img src="/assets/img/posts/conv-backprop/stride/conv-forward-stride-2-2-input-image-8.png" alt="conv-forward-stride-2-2-input-8"/></p> <p>, and its gradient comes from all 4 terms:</p> \[\begin{align*} d\_input\_image[2, 2] &amp;= d\_output[0, 0] * kernel[2, 2] \\ &amp;+ d\_output[0, 1] * kernel[2, 0] \\ &amp;+ d\_output[1, 0] * kernel[0, 2] \\ &amp;+ d\_output[1, 1] * kernel[0, 0] \end{align*}\] <p>, which can also be viewed as an element-wise multiplication, of $ d\_ouput $ dilated by <code class="language-plaintext highlighter-rouge">(stride_h, stride_w)</code>, and flipped $ kernel $.</p> </li> </ul> <figure> <picture> <source class="responsive-img-srcset" srcset="/assets/img/posts/conv-backprop/stride/conv-backward-stride-2-2-input-image-8-480.webp 480w,/assets/img/posts/conv-backprop/stride/conv-backward-stride-2-2-input-image-8-800.webp 800w,/assets/img/posts/conv-backprop/stride/conv-backward-stride-2-2-input-image-8-1400.webp 1400w," type="image/webp" sizes="95vw"/> <img src="/assets/img/posts/conv-backprop/stride/conv-backward-stride-2-2-input-image-8.png" class="img-fluid rounded z-depth-0" width="100%" height="auto" loading="lazy" onerror="this.onerror=null; document.querySelectorAll('.responsive-img-srcset').forEach(function (n) { n.remove(); });"/> </picture> <figcaption class="caption">Gradients of input_image[2, 2] of strided convolution in a element-wise multiplication form.</figcaption> </figure> <p>To extend to all cells in the input image, we will need to (full) pad the $ d\_output $ to cover the edge cases.</p> <figure> <picture> <source class="responsive-img-srcset" srcset="/assets/img/posts/conv-backprop/stride/conv-backward-stride-2-2-input-image-480.webp 480w,/assets/img/posts/conv-backprop/stride/conv-backward-stride-2-2-input-image-800.webp 800w,/assets/img/posts/conv-backprop/stride/conv-backward-stride-2-2-input-image-1400.webp 1400w," type="image/webp" sizes="95vw"/> <img src="/assets/img/posts/conv-backprop/stride/conv-backward-stride-2-2-input-image.gif" class="img-fluid rounded z-depth-0" width="100%" height="auto" loading="lazy" onerror="this.onerror=null; document.querySelectorAll('.responsive-img-srcset').forEach(function (n) { n.remove(); });"/> </picture> <figcaption class="caption">Gradients of input_image of strided convolution (stride_h=2, stride_w=2).</figcaption> </figure> <p>Up until now, we can see the gradient of the input image in a strided convolution is very similar to the unstrided one.</p> <blockquote> <p>The gradient of the input image in a strided convolution is a convolution of the fully padded, dilated gradient of the output, and the spatially flipped kernel.</p> </blockquote> <p>We verify with PyTorch:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">stride_h</span><span class="p">,</span> <span class="n">stride_w</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span>
+<span class="n">ref</span> <span class="o">=</span> <span class="n">F</span><span class="p">.</span><span class="nf">conv2d</span><span class="p">(</span><span class="n">input_image_tensor</span><span class="p">,</span> <span class="n">kernel_tensor</span><span class="p">,</span> <span class="n">stride</span><span class="o">=</span><span class="p">(</span><span class="n">stride_h</span><span class="p">,</span> <span class="n">stride_w</span><span class="p">))</span>
+<span class="n">ref</span><span class="p">.</span><span class="nf">retain_grad</span><span class="p">()</span>
 
-   var hoganTemplates = require('./templates/diff2html-templates.js');
+<span class="c1"># forward pass
+</span><span class="n">output</span> <span class="o">=</span> <span class="nf">conv2d</span><span class="p">(</span><span class="n">input_image</span><span class="p">,</span> <span class="n">kernel</span><span class="p">,</span> <span class="n">stride</span><span class="o">=</span><span class="p">(</span><span class="n">stride_h</span><span class="p">,</span> <span class="n">stride_w</span><span class="p">))</span>
+<span class="nf">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="nf">allclose</span><span class="p">(</span><span class="n">output</span><span class="p">,</span> <span class="n">ref</span><span class="p">.</span><span class="n">data</span><span class="p">.</span><span class="nf">detach</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">].</span><span class="nf">numpy</span><span class="p">()))</span>  <span class="c1"># True
+</span>
+<span class="c1"># backward pass
+</span><span class="n">loss</span> <span class="o">=</span> <span class="n">torch</span><span class="p">.</span><span class="nf">sum</span><span class="p">(</span><span class="n">ref</span><span class="p">)</span>
+<span class="n">loss</span><span class="p">.</span><span class="nf">backward</span><span class="p">()</span>
 
--  var templatesPath = path.resolve(__dirname, 'templates');
-+  var extraTemplates;
+<span class="n">d_output</span> <span class="o">=</span> <span class="n">ref</span><span class="p">.</span><span class="n">grad</span><span class="p">.</span><span class="nf">detach</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">].</span><span class="nf">numpy</span><span class="p">()</span>
+<span class="n">rotated_kernel</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nf">flip</span><span class="p">(</span><span class="n">kernel</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="n">d_input_image</span> <span class="o">=</span> <span class="nf">conv2d</span><span class="p">(</span>
+    <span class="nf">dilate</span><span class="p">(</span><span class="n">d_output</span><span class="p">,</span> <span class="n">dilation</span><span class="o">=</span><span class="p">(</span><span class="n">stride_h</span><span class="p">,</span> <span class="n">stride_w</span><span class="p">)),</span>
+    <span class="n">rotated_kernel</span><span class="p">,</span>
+    <span class="n">padding</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span>  <span class="c1"># full padding
+</span><span class="p">)</span>
+<span class="nf">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="nf">allclose</span><span class="p">(</span><span class="n">d_input_image</span><span class="p">,</span> <span class="n">input_image_tensor</span><span class="p">.</span><span class="n">grad</span><span class="p">.</span><span class="nf">detach</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">].</span><span class="nf">numpy</span><span class="p">()))</span>  <span class="c1"># True
+</span></code></pre></div></div> <p><br/></p> <h3 id="padding-gradient">Gradients when Padding Is Used</h3> <h4 id="padding-gradient-kernel">Kernel</h4> <p>In the forward pass, only the input image is padded, and the kernel does not change, <strong>nor the way they convolve</strong>. Thus the forward pass can be viewed as a ordinary convolution of the padded input image with the kernel.</p> <p>Following our conclusion in <a href="/blog/2026/cnn-backprop/#gradient-kernel">gradient of the kernel</a> in the previous post, we have:</p> <blockquote> <p>The gradient of the kernel in a convolution where the input image is padded is a convolution of the <strong>padded</strong> input image and the gradient of the output.</p> </blockquote> <p>Let’s verify by applying an arbitrary padding, say <code class="language-plaintext highlighter-rouge">(pad_h=1, pad_w=2)</code>.</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">pad_h</span><span class="p">,</span> <span class="n">pad_w</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span>
+<span class="n">ref</span> <span class="o">=</span> <span class="n">F</span><span class="p">.</span><span class="nf">conv2d</span><span class="p">(</span><span class="n">input_image_tensor</span><span class="p">,</span> <span class="n">kernel_tensor</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="p">(</span><span class="n">pad_h</span><span class="p">,</span> <span class="n">pad_w</span><span class="p">))</span>
+<span class="n">ref</span><span class="p">.</span><span class="nf">retain_grad</span><span class="p">()</span>
 
--  function HoganJsUtils() {
-+  function HoganJsUtils(configuration) {
-+    this.config = configuration || {};
-+    extraTemplates = this.config.templates || {};
-   }
+<span class="c1"># forward pass
+</span><span class="n">output</span> <span class="o">=</span> <span class="nf">conv2d</span><span class="p">(</span><span class="n">input_image</span><span class="p">,</span> <span class="n">kernel</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="p">(</span><span class="n">pad_h</span><span class="p">,</span> <span class="n">pad_w</span><span class="p">))</span>
+<span class="nf">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="nf">allclose</span><span class="p">(</span><span class="n">output</span><span class="p">,</span> <span class="n">ref</span><span class="p">.</span><span class="n">data</span><span class="p">.</span><span class="nf">detach</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">].</span><span class="nf">numpy</span><span class="p">()))</span>
 
--  HoganJsUtils.prototype.render = function(namespace, view, params, configuration) {
--    var template = this.template(namespace, view, configuration);
-+  HoganJsUtils.prototype.render = function(namespace, view, params) {
-+    var template = this.template(namespace, view);
-     if (template) {
-       return template.render(params);
-     }
-@@ -27,17 +28,16 @@
-     return null;
-   };
+<span class="c1"># backward pass
+</span><span class="n">loss</span> <span class="o">=</span> <span class="n">torch</span><span class="p">.</span><span class="nf">sum</span><span class="p">(</span><span class="n">ref</span><span class="p">)</span>
+<span class="n">loss</span><span class="p">.</span><span class="nf">backward</span><span class="p">()</span>
 
--  HoganJsUtils.prototype.template = function(namespace, view, configuration) {
--    var config = configuration || {};
-+  HoganJsUtils.prototype.template = function(namespace, view) {
-     var templateKey = this._templateKey(namespace, view);
+<span class="n">d_output</span> <span class="o">=</span> <span class="n">ref</span><span class="p">.</span><span class="n">grad</span><span class="p">.</span><span class="nf">detach</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">].</span><span class="nf">numpy</span><span class="p">()</span>
+<span class="n">d_kernel</span> <span class="o">=</span> <span class="nf">conv2d</span><span class="p">(</span><span class="n">input_image</span><span class="p">,</span> <span class="n">d_output</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="p">(</span><span class="n">pad_h</span><span class="p">,</span> <span class="n">pad_w</span><span class="p">))</span>
+<span class="nf">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="nf">allclose</span><span class="p">(</span><span class="n">d_kernel</span><span class="p">,</span> <span class="n">kernel_tensor</span><span class="p">.</span><span class="n">grad</span><span class="p">.</span><span class="nf">detach</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">].</span><span class="nf">numpy</span><span class="p">()))</span>  <span class="c1"># True
+</span></code></pre></div></div> <p><br/></p> <h4 id="input-image-1">Input image</h4> <p>Following our conclusion in <a href="/blog/2026/cnn-backprop/#gradient-input-image-impl">gradient of the input image</a> from the previous post,</p> <blockquote> <p>The gradient of the padded input image is a convolution of the fully padded gradient of the output and the spatially flipped kernel.</p> </blockquote> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># ...
+# loss.backward()
+</span>
+<span class="n">d_output</span> <span class="o">=</span> <span class="n">ref</span><span class="p">.</span><span class="n">grad</span><span class="p">.</span><span class="nf">detach</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">].</span><span class="nf">numpy</span><span class="p">()</span>
 
--    return this._getTemplate(templateKey, config);
-+    return this._getTemplate(templateKey);
-   };
+<span class="n">rotated_kernel</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nf">flip</span><span class="p">(</span><span class="n">kernel</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span> <span class="c1"># rotate kernel
+</span><span class="n">d_input_image</span> <span class="o">=</span> <span class="nf">conv2d</span><span class="p">(</span><span class="n">d_output</span><span class="p">,</span> <span class="n">rotated_kernel</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="c1"># full padding
+</span><span class="nf">print</span><span class="p">(</span>
+    <span class="n">np</span><span class="p">.</span><span class="nf">allclose</span><span class="p">(</span>
+        <span class="c1"># The padded area in the input image should have gradient set to 0.
+</span>        <span class="n">d_input_image</span><span class="p">[</span><span class="n">pad_h</span> <span class="p">:</span> <span class="n">input_h</span> <span class="o">+</span> <span class="n">pad_h</span><span class="p">,</span> <span class="n">pad_w</span> <span class="p">:</span> <span class="n">input_w</span> <span class="o">+</span> <span class="n">pad_w</span><span class="p">],</span>
+        <span class="n">input_image_tensor</span><span class="p">.</span><span class="n">grad</span><span class="p">.</span><span class="nf">detach</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">].</span><span class="nf">numpy</span><span class="p">(),</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+</code></pre></div></div> <p><br/></p> <h3 id="gradients-of-dilated-convolution">Gradients of Dilated Convolution</h3> <p>We will use <a href="#forward-pass-dilation"><code class="language-plaintext highlighter-rouge">(dilation_h, dilation_w) = (1, 2)</code></a> as an example. It should work the same way for other cases.</p> <h4 id="kernel-1">Kernel</h4> <p>We look at cells in the kernel:</p> <ul> <li> <p>$ d\_kernel[0, 0] $</p> <p>It multiplies with 9 elements from the input image (highlighted in <span style="background-color:#ffb703">Orange</span>).</p> <p><img src="/assets/img/posts/conv-backprop/dilation/conv-forward-dilation-1-2-kernel-0.png" alt="conv-forward-dilation-1-2-kernel-0"/></p> <p>Thus its gradient is the sum of those 9 terms, which can be represented in element-wise multiplication of the highlighted area in $ input\_image $ and $ d\_output $:</p> <p><img src="/assets/img/posts/conv-backprop/dilation/conv-backward-dilation-1-2-kernel-0.png" alt="conv-backward-dilation-1-2-kernel-0"/></p> </li> <li> <p>$ d\_kernel[0, 1] $</p> <p>Again there are 9 elements from the input image involved, starting from <code class="language-plaintext highlighter-rouge">[0, 2]</code> as the kernel is dilated by <code class="language-plaintext highlighter-rouge">(1, 2)</code> in the forward pass.</p> <p><img src="/assets/img/posts/conv-backprop/dilation/conv-forward-dilation-1-2-kernel-1.png" alt="conv-forward-dilation-1-2-kernel-1"/></p> <p>Its gradient can be represented as:</p> <p><img src="/assets/img/posts/conv-backprop/dilation/conv-backward-dilation-1-2-kernel-1.png" alt="conv-backward-dilation-1-2-kernel-1"/></p> </li> <li> <p>$ d\_kernel[0, 4] $</p> <p>This center cell also multiplies with 9 elements from the center of the input image:</p> <p><img src="/assets/img/posts/conv-backprop/dilation/conv-forward-dilation-1-2-kernel-4.png" alt="conv-forward-dilation-1-2-kernel-4"/></p> <p>And its gradient: <img src="/assets/img/posts/conv-backprop/dilation/conv-backward-dilation-1-2-kernel-4.png" alt="conv-backward-dilation-1-2-kernel-4"/></p> </li> </ul> <p>Putting all cells in the kernel together:</p> <p><img src="/assets/img/posts/conv-backprop/dilation/conv-backward-dilation-1-2-kernel.gif" alt="conv-backward-dilation-1-2-kernel"/></p> <blockquote> <p>The gradient of the kernel in a dilated convolution is a strided convolution of the input image and the gradient of the output.</p> </blockquote> <p>This is nice - we have seen previously that stride in forward pass leads to dilation in backward pass, and now vice versa.</p> <p>We verify with PyTorch:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">dilation_h</span><span class="p">,</span> <span class="n">dilation_w</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span>
+<span class="n">ref</span> <span class="o">=</span> <span class="n">F</span><span class="p">.</span><span class="nf">conv2d</span><span class="p">(</span><span class="n">input_image_tensor</span><span class="p">,</span> <span class="n">kernel_tensor</span><span class="p">,</span> <span class="n">dilation</span><span class="o">=</span><span class="p">(</span><span class="n">dilation_h</span><span class="p">,</span> <span class="n">dilation_w</span><span class="p">))</span>
+<span class="n">ref</span><span class="p">.</span><span class="nf">retain_grad</span><span class="p">()</span>
 
--  HoganJsUtils.prototype._getTemplate = function(templateKey, config) {
-+  HoganJsUtils.prototype._getTemplate = function(templateKey) {
-     var template;
+<span class="c1"># forward pass
+</span><span class="n">output</span> <span class="o">=</span> <span class="nf">conv2d</span><span class="p">(</span><span class="n">input_image</span><span class="p">,</span> <span class="n">kernel</span><span class="p">,</span> <span class="n">dilation</span><span class="o">=</span><span class="p">(</span><span class="n">dilation_h</span><span class="p">,</span> <span class="n">dilation_w</span><span class="p">))</span>
+<span class="nf">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="nf">allclose</span><span class="p">(</span><span class="n">output</span><span class="p">,</span> <span class="n">ref</span><span class="p">.</span><span class="n">data</span><span class="p">.</span><span class="nf">detach</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">].</span><span class="nf">numpy</span><span class="p">()))</span>  <span class="c1"># True
+</span>
+<span class="c1"># backward pass
+</span><span class="n">loss</span> <span class="o">=</span> <span class="n">torch</span><span class="p">.</span><span class="nf">sum</span><span class="p">(</span><span class="n">ref</span><span class="p">)</span>
+<span class="n">loss</span><span class="p">.</span><span class="nf">backward</span><span class="p">()</span>
 
--    if (!config.noCache) {
-+    if (!this.config.noCache) {
-       template = this._readFromCache(templateKey);
-     }
+<span class="n">d_output</span> <span class="o">=</span> <span class="n">ref</span><span class="p">.</span><span class="n">grad</span><span class="p">.</span><span class="nf">detach</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">].</span><span class="nf">numpy</span><span class="p">()</span>
+<span class="c1"># dilation in forward pass -&gt; stride in backward pass
+</span><span class="n">d_kernel</span> <span class="o">=</span> <span class="nf">conv2d</span><span class="p">(</span><span class="n">input_image</span><span class="p">,</span> <span class="n">d_output</span><span class="p">,</span> <span class="n">stride</span><span class="o">=</span><span class="p">(</span><span class="n">dilation_h</span><span class="p">,</span> <span class="n">dilation_w</span><span class="p">))</span>
+<span class="nf">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="nf">allclose</span><span class="p">(</span><span class="n">d_kernel</span><span class="p">,</span> <span class="n">kernel_tensor</span><span class="p">.</span><span class="n">grad</span><span class="p">.</span><span class="nf">detach</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">].</span><span class="nf">numpy</span><span class="p">()))</span>  <span class="c1"># True
+</span></code></pre></div></div> <p><br/></p> <h4 id="input-image-2">Input Image</h4> <p>We will look at 4 cells from the input image.</p> <p>Since the gradient of the input image has padding and rotation, the elements from kernel that are involved in the computation are always scattered, so we have to look at them separately.</p> <ul> <li> <p>$ d\_input\_image[0, 0] $</p> <p>The 1st cell multiplies with kernel[0, 0]. Straghtforward.</p> <ul> <li> <p>$ input\_image[0, 0] * kernel[0, 0] \Rightarrow output[0, 0] $</p> <p><img src="/assets/img/posts/conv-backprop/dilation/conv-forward-dilation-1-2-input-image-0.png" alt="conv-forward-dilation-1-2-input-image-0"/></p> </li> </ul> </li> <li> <p>$ d\_input\_image[0, 1] $</p> <p>The next cell still multiplies with kernel[0, 0].</p> <ul> <li> <p>$ input\_image[0, 1] * kernel[0, 0] \Rightarrow output[0, 1] $</p> <p><img src="/assets/img/posts/conv-backprop/dilation/conv-forward-dilation-1-2-input-image-1.png" alt="conv-forward-dilation-1-2-input-image-1"/></p> </li> </ul> </li> <li> <p>$ d\_input\_image[1, 0] $</p> <p>This cell has 2 multiplications:</p> <ul> <li> <p>$ input\_image[1, 0] * kernel[1, 0] \Rightarrow output[0, 0] $</p> <p><img src="/assets/img/posts/conv-backprop/dilation/conv-forward-dilation-1-2-input-image-7-0.png" alt="conv-forward-dilation-1-2-input-image-7-0"/></p> </li> <li> <p>$ input\_image[1, 0] * kernel[0, 0] \Rightarrow output[1, 0] $</p> <p><img src="/assets/img/posts/conv-backprop/dilation/conv-forward-dilation-1-2-input-image-7-1.png" alt="conv-forward-dilation-1-2-input-image-7-1"/></p> </li> </ul> </li> <li> <p>$ d\_input\_image[2, 2] $</p> <p>This cell multiplies with 6 elements from the kernel:</p> <ul> <li> <p>$ input\_image[2, 2] * kernel[2, 1] \Rightarrow output[0, 0] $ <img src="/assets/img/posts/conv-backprop/dilation/conv-forward-dilation-1-2-input-image-16-0.png" alt="conv-forward-dilation-1-2-input-image-16-0"/></p> </li> <li> <p>$ input\_image[2, 2] * kernel[2, 0] \Rightarrow output[0, 2] $ <img src="/assets/img/posts/conv-backprop/dilation/conv-forward-dilation-1-2-input-image-16-1.png" alt="conv-forward-dilation-1-2-input-image-16-1"/></p> </li> <li> <p>$ input\_image[2, 2] * kernel[1, 1] \Rightarrow output[1, 0] $ <img src="/assets/img/posts/conv-backprop/dilation/conv-forward-dilation-1-2-input-image-16-2.png" alt="conv-forward-dilation-1-2-input-image-16-2"/></p> </li> <li> <p>$ input\_image[2, 2] * kernel[1, 0] \Rightarrow output[1, 2] $ <img src="/assets/img/posts/conv-backprop/dilation/conv-forward-dilation-1-2-input-image-16-3.png" alt="conv-forward-dilation-1-2-input-image-16-3"/></p> </li> <li> <p>$ input\_image[2, 2] * kernel[0, 1] \Rightarrow output[2, 0] $ <img src="/assets/img/posts/conv-backprop/dilation/conv-forward-dilation-1-2-input-image-16-4.png" alt="conv-forward-dilation-1-2-input-image-16-4"/></p> </li> <li> <p>$ input\_image[2, 2] * kernel[0, 0] \Rightarrow output[2, 2] $ <img src="/assets/img/posts/conv-backprop/dilation/conv-forward-dilation-1-2-input-image-16-5.png" alt="conv-forward-dilation-1-2-input-image-16-5"/></p> </li> </ul> <p>Grouping all 6 elements together, we get:</p> <p><img src="/assets/img/posts/conv-backprop/dilation/conv-forward-dilation-1-2-input-image-16.png" alt="conv-forward-dilation-1-2-input-image-16"/></p> <p>Note that,</p> <ul> <li> <p>The order of kernel elements is reversed as that of the output elements. <br/> This means that in the backward pass we need to rotate the kernel (which should be familiar).</p> </li> <li> <p>There is a gap between column 0 and column 2 in the output (and thus $ d\_output $). <br/> This leads to dilation to the kernel in the backward pass. Specifically, the kernel should be dilated by <code class="language-plaintext highlighter-rouge">(dilation_h, dilation_w)</code>.</p> </li> </ul> <p><img src="/assets/img/posts/conv-backprop/dilation/conv-backward-dilation-1-2-input-image-16.png" alt="conv-backward-dilation-1-2-input-image-16"/></p> </li> </ul> <p>To fully integrate all input image cells, we need to pad the $ d\_output $ to handle edge cases, like we did for all gradients of the input image previously.</p> <p>Given it is a full padding, and the kernel size now is <code class="language-plaintext highlighter-rouge">(3, 5)</code> after dilation, the padding should be <code class="language-plaintext highlighter-rouge">(3-1 = 2, 5-1 = 4)</code>, which is <code class="language-plaintext highlighter-rouge">(2 * dilation_h, 2 * dilation_w)</code>.</p> <p><img src="/assets/img/posts/conv-backprop/dilation/conv-backward-dilation-1-2-input-image.gif" alt="conv-backward-dilation-1-2-input-image"/></p> <blockquote> <p>The gradient of the input image in a dilated convolution is a convolution of the fully padded gradient of the output and the spatially flipped dilated kernel.</p> </blockquote> <p>Let’s verify with PyTorch</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">dilation_h</span><span class="p">,</span> <span class="n">dilation_w</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span>
+<span class="n">ref</span> <span class="o">=</span> <span class="n">F</span><span class="p">.</span><span class="nf">conv2d</span><span class="p">(</span><span class="n">input_image_tensor</span><span class="p">,</span> <span class="n">kernel_tensor</span><span class="p">,</span> <span class="n">dilation</span><span class="o">=</span><span class="p">(</span><span class="n">dilation_h</span><span class="p">,</span> <span class="n">dilation_w</span><span class="p">))</span>
+<span class="n">ref</span><span class="p">.</span><span class="nf">retain_grad</span><span class="p">()</span>
 
-@@ -53,6 +53,7 @@
+<span class="c1"># forward pass
+</span><span class="n">output</span> <span class="o">=</span> <span class="nf">conv2d</span><span class="p">(</span><span class="n">input_image</span><span class="p">,</span> <span class="n">kernel</span><span class="p">,</span> <span class="n">dilation</span><span class="o">=</span><span class="p">(</span><span class="n">dilation_h</span><span class="p">,</span> <span class="n">dilation_w</span><span class="p">))</span>
+<span class="nf">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="nf">allclose</span><span class="p">(</span><span class="n">output</span><span class="p">,</span> <span class="n">ref</span><span class="p">.</span><span class="n">data</span><span class="p">.</span><span class="nf">detach</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">].</span><span class="nf">numpy</span><span class="p">()))</span>  <span class="c1"># True
+</span>
+<span class="c1"># backward pass
+</span><span class="n">loss</span> <span class="o">=</span> <span class="n">torch</span><span class="p">.</span><span class="nf">sum</span><span class="p">(</span><span class="n">ref</span><span class="p">)</span>
+<span class="n">loss</span><span class="p">.</span><span class="nf">backward</span><span class="p">()</span>
 
-     try {
-       if (fs.readFileSync) {
-+        var templatesPath = path.resolve(__dirname, 'templates');
-         var templatePath = path.join(templatesPath, templateKey);
-         var templateContent = fs.readFileSync(templatePath + '.mustache', 'utf8');
-         template = hogan.compile(templateContent);
-@@ -66,12 +67,16 @@
-   };
+<span class="n">d_output</span> <span class="o">=</span> <span class="n">ref</span><span class="p">.</span><span class="n">grad</span><span class="p">.</span><span class="nf">detach</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">].</span><span class="nf">numpy</span><span class="p">()</span>
+<span class="n">rotated_kernel</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nf">flip</span><span class="p">(</span><span class="n">kernel</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="n">d_input_image</span> <span class="o">=</span> <span class="nf">conv2d</span><span class="p">(</span>
+    <span class="n">d_output</span><span class="p">,</span>
+    <span class="n">rotated_kernel</span><span class="p">,</span>
+    <span class="n">padding</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">dilation_h</span><span class="p">,</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">dilation_w</span><span class="p">),</span>
+    <span class="n">dilation</span><span class="o">=</span><span class="p">(</span><span class="n">dilation_h</span><span class="p">,</span> <span class="n">dilation_w</span><span class="p">),</span>
+<span class="p">)</span>
+<span class="nf">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="nf">allclose</span><span class="p">(</span><span class="n">d_input_image</span><span class="p">,</span> <span class="n">input_image_tensor</span><span class="p">.</span><span class="n">grad</span><span class="p">.</span><span class="nf">detach</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">].</span><span class="nf">numpy</span><span class="p">()))</span>  <span class="c1"># True
+</span></code></pre></div></div> <h2 id="takeaways">Takeaways</h2> <p>Now we have finished the analyses of the backward pass of strided, padded, and dilated convolutions, and worked out the gradients of the kernel and the input image.</p> <ul> <li> <p>We see that their <strong>gradients</strong> can still be represented in a <strong>convolution form</strong>, the same as the ordinary version in the <a href="/blog/2026/cnn-backprop/#summary">previous post</a>. This is not surprising as adding variants to convolution does not change its core as <strong>composition of multiplication and addition</strong>. The variants only change the connection of elements from the input image and the kernel, resulting in the corresponding changes in backward pass.</p> </li> <li> <p>When computing the gradient of the kernel, the <strong>stride and dilation get exchanged</strong> in the forward and backward pass.</p> <ul> <li> <p>Strided convolution in the forward pass means the scattering spans in a wider range, skipping some cells, which leads to dilated convolution in the backward pass.</p> </li> <li> <p>Dilated convolution, on the other hand, modifies the kernel structure. The ordinary convolution backward pass (no stride) gives the gradients of the dilated kernel, and one needs to skip the gaps by adding stride to recover the original kernel structure.</p> </li> <li> <p>Padding only determines the shape of the output. Since it does not change how the kernel slides over the input image, the way how gradients are computed remain the same as in the base setting.</p> </li> </ul> </li> </ul> <h2 id="further-readings-and-resources">Further Readings and Resources</h2> <p>This post does not aim at teaching how to write the backpropgation of convolution in practice, nor providing a state-of-the-art kernel implementation. Machine learning frameworks like PyTorch / Tensorflow handle this delibrately with autograd engines on various backends<d-footnote>Convolution is almost never done by definition as in this post. Even the slowest version <a href="https://github.com/pytorch/pytorch/blob/main/aten/src/ATen/native/ConvolutionMM2d.cpp#L275-L283">converts convolution into matrix multiplication</a> and uses the high performant GEMM libraries.</d-footnote>.</p> <p>Still, this post serves as a good exercise to understand the underlying behavior during backpropagation of convolution.</p> <ul> <li>Readers are encouraged to try an autograd engine with all primitive operations<d-cite key="karpathy2022micrograd"></d-cite> to solve the backward pass of convolution.</li> <li>Edward Yang made an <a href="https://ezyang.github.io/convolution-visualizer/">interactive visualizer</a> so one can play with variants.</li> <li>Convolution in a <a href="https://hannibunny.github.io/mlbook/neuralnetworks/convolutionDemos.html">3D view</a>.</li> <li>An introduction on implementing convolution in CUDA<d-cite key="hwu2022pmpp"></d-cite>.</li> <li>High performant frameworks use dedicated kernels for conv1d, conv2d, and conv3d. NVIDIA GPU users can check <a href="https://docs.nvidia.com/deeplearning/cudnn/backend/latest/api/cudnn-cnn-library.html">cuDNN</a> and <a href="https://docs.nvidia.com/cutlass/4.7.0/media/docs/cpp/implicit_gemm_convolution.html">CUTLASS</a>.</li> </ul>]]></content><author><name></name></author><category term="deeplearning"/><category term="deepdive"/><summary type="html"><![CDATA[Stride, Padding, and Dilation]]></summary></entry><entry><title type="html">Backpropagation of Convolution</title><link href="https://qingfeiyou.github.io/blog/2026/cnn-backprop/" rel="alternate" type="text/html" title="Backpropagation of Convolution"/><published>2026-10-26T00:00:00+00:00</published><updated>2026-10-26T00:00:00+00:00</updated><id>https://qingfeiyou.github.io/blog/2026/cnn-backprop</id><content type="html" xml:base="https://qingfeiyou.github.io/blog/2026/cnn-backprop/"><![CDATA[<link rel="stylesheet" href="/assets/css/distill.css"/> <p>Convolution Neural Networks (CNN) have been proven to succeed in many machine learning areas, specifically in Computer Vision (CV) tasks. The core is a convolution layer which captures local features (edge, corners, textures) from input data(https://en.wikipedia.org/wiki/Convolutional_neural_network).</p> <p>There are many brilliant CNN tutorials<d-cite key="3b1b2022conv, zhang2023dive, amidi2019cnncheatsheet"></d-cite>, <a href="https://cs231n.github.io/">courses</a> and summaries<d-cite key="younesi2024comprehensivesurveyconvolutionsdeep"></d-cite>. This blog post illustrates the back-propagation of the convolution layers, all out, in code.</p> <h2 id="the-term-convolution">The Term “Convolution”</h2> <p>“Convolution” used in Image Processing or Machine Learning (ML) is slightly different from that in Mathematics. They share the same mechanism under the hood but the kernel in image processing does not get flipped as it would be in mathematical convolution.</p> <p>Early research work in Deep Learning (DL) used “<strong>(cross-)correlation</strong>” to distinguish it from the mathematical definition, but people in this field tend to use “convolution” for simplicity.</p> <p>This post keeps the trend and uses “convolution” forward to represent what is actually “cross-correlation”.</p> <h2 id="forward">Forward Pass</h2> <p>Let’s review the forward pass of a convolution layer. The following examples use 2D matrices to represent input image and the kernel, and they can be extended to tensors of other dimensions.</p> <p>We have an input image of shape (5, 7):</p> <p><img src="/assets/img/posts/conv-backprop/ordinary/conv-input-image.png" alt="input-image"/></p> <p>and a 3x3 kernel:</p> <p><img src="/assets/img/posts/conv-backprop/ordinary/conv-kernel.png" alt="kernel"/></p> <p>Assuming the simpliest setting (<strong>stride=1, no padding, no dilation</strong>), the convolution looks like:</p> <p><img src="/assets/img/posts/conv-backprop/ordinary/conv-forward-overview.png" alt="conv-overview"/></p> <p>Or in animation:</p> <figure> <img src="/assets/img/posts/conv-backprop/ordinary/conv-forward.gif" alt="conv-forward"/> <figcaption>Convolution Forward Pass in Animation.</figcaption> </figure> <p>It works like this:</p> <p>The kernel slides over the input image (from left to right, top down), At each step, an output element is computed as the sum of the element-wise product of the kernel and the corresponding area of the input image.</p> <p>The output can thus be viewed as a weighted sum of the input area and the sliding kernel (acting as weights).</p> <p>Following the steps above, we write the Python code:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">numpy</span> <span class="k">as</span> <span class="n">np</span>
 
-   HoganJsUtils.prototype._readFromCache = function(templateKey) {
--    return hoganTemplates[templateKey];
-+    return extraTemplates[templateKey] || hoganTemplates[templateKey];
-   };
+<span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="nf">seed</span><span class="p">(</span><span class="mi">1337</span><span class="p">)</span>
 
-   HoganJsUtils.prototype._templateKey = function(namespace, view) {
-     return namespace + '-' + view;
-   };
+<span class="c1"># Initialize input image and kernel
+</span><span class="n">input_h</span><span class="p">,</span> <span class="n">input_w</span> <span class="o">=</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">7</span>
+<span class="n">kernel_h</span><span class="p">,</span> <span class="n">kernel_w</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span>
 
--  module.exports.HoganJsUtils = new HoganJsUtils();
-+  HoganJsUtils.prototype.compile = function(templateStr) {
-+    return hogan.compile(templateStr);
-+  };
-+
-+  module.exports.HoganJsUtils = HoganJsUtils;
- })();
-diff --git a/src/html-printer.js b/src/html-printer.js
-index 585d5b66..13f83047 100644
---- a/src/html-printer.js
-+++ b/src/html-printer.js
-@@ -8,6 +8,7 @@
- (function() {
-   var LineByLinePrinter = require('./line-by-line-printer.js').LineByLinePrinter;
-   var SideBySidePrinter = require('./side-by-side-printer.js').SideBySidePrinter;
-+  var FileListPrinter = require('./file-list-printer.js').FileListPrinter;
+<span class="n">input_image</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="nf">randn</span><span class="p">(</span><span class="n">input_h</span><span class="p">,</span> <span class="n">input_w</span><span class="p">).</span><span class="nf">astype</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="n">kernel</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="nf">randn</span><span class="p">(</span><span class="n">kernel_h</span><span class="p">,</span> <span class="n">kernel_w</span><span class="p">).</span><span class="nf">astype</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">float32</span><span class="p">)</span>
 
-   function HtmlPrinter() {
-   }
-@@ -22,5 +23,10 @@
-     return sideBySidePrinter.generateSideBySideJsonHtml(diffFiles);
-   };
+<span class="c1"># Compute output shape
+</span><span class="n">output_h</span> <span class="o">=</span> <span class="n">input_h</span> <span class="o">-</span> <span class="n">kernel_h</span> <span class="o">+</span> <span class="mi">1</span>
+<span class="n">output_w</span> <span class="o">=</span> <span class="n">input_w</span> <span class="o">-</span> <span class="n">kernel_w</span> <span class="o">+</span> <span class="mi">1</span>
+<span class="n">output</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nf">zeros</span><span class="p">((</span><span class="n">output_h</span><span class="p">,</span> <span class="n">output_w</span><span class="p">))</span>
 
-+  HtmlPrinter.prototype.generateFileListSummary = function(diffJson, config) {
-+    var fileListPrinter = new FileListPrinter(config);
-+    return fileListPrinter.generateFileList(diffJson);
-+  };
-+
-   module.exports.HtmlPrinter = new HtmlPrinter();
- })();
-diff --git a/src/line-by-line-printer.js b/src/line-by-line-printer.js
-index b07eb53c..d230bedd 100644
---- a/src/line-by-line-printer.js
-+++ b/src/line-by-line-printer.js
-@@ -11,7 +11,8 @@
-   var utils = require('./utils.js').Utils;
-   var Rematch = require('./rematch.js').Rematch;
+<span class="c1"># Convolve
+</span><span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nf">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">output_h</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nf">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">output_w</span><span class="p">):</span>
+        <span class="n">output</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nf">sum</span><span class="p">(</span><span class="n">input_image</span><span class="p">[</span><span class="n">i</span> <span class="p">:</span> <span class="n">i</span> <span class="o">+</span> <span class="n">kernel_h</span><span class="p">,</span> <span class="n">j</span> <span class="p">:</span> <span class="n">j</span> <span class="o">+</span> <span class="n">kernel_w</span><span class="p">]</span> <span class="o">*</span> <span class="n">kernel</span><span class="p">)</span>
 
--  var hoganUtils = require('./hoganjs-utils.js').HoganJsUtils;
-+  var hoganUtils;
-+
-   var genericTemplatesPath = 'generic';
-   var baseTemplatesPath = 'line-by-line';
-   var iconsBaseTemplatesPath = 'icon';
-@@ -19,6 +20,9 @@
+<span class="nf">print</span><span class="p">(</span><span class="n">output</span><span class="p">)</span>
+<span class="sh">"""</span><span class="s">
+[[-1.73593211  1.64805746  0.50115454 -5.23332453 -0.51005471]
+ [-1.51669359  3.79874992  0.8452915  -3.00826001 -2.96093249]
+ [-1.35460305 -0.23096359  2.4693265  -1.84074557 -5.26846313]]
+ </span><span class="sh">"""</span>
+</code></pre></div></div> <p>Let’s verify with PyTorch:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">torch</span>
+<span class="kn">import</span> <span class="n">torch.nn.functional</span> <span class="k">as</span> <span class="n">F</span>
 
-   function LineByLinePrinter(config) {
-     this.config = config;
-+
-+    var HoganJsUtils = require('./hoganjs-utils.js').HoganJsUtils;
-+    hoganUtils = new HoganJsUtils(config);
-   }
+<span class="n">input_image_tensor</span> <span class="o">=</span> <span class="n">torch</span><span class="p">.</span><span class="nf">tensor</span><span class="p">(</span>
+    <span class="c1"># reshape: PyTorch requires (minibatch, in_channels, iH, iW) as the shape for the input image.
+</span>    <span class="n">input_image</span><span class="p">.</span><span class="nf">reshape</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">input_h</span><span class="p">,</span> <span class="n">input_w</span><span class="p">),</span> 
+    <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="p">.</span><span class="n">float32</span><span class="p">,</span> 
+    <span class="n">requires_grad</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">kernel_tensor</span> <span class="o">=</span> <span class="n">torch</span><span class="p">.</span><span class="nf">tensor</span><span class="p">(</span>
+    <span class="c1"># reshape: PyTorch requires (out_channels, in_channels / group, iH, iW) as the shape for the kernel.
+</span>    <span class="n">kernel</span><span class="p">.</span><span class="nf">reshape</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">kernel_h</span><span class="p">,</span> <span class="n">kernel_w</span><span class="p">),</span>
+    <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="p">.</span><span class="n">float32</span><span class="p">,</span> 
+    <span class="n">requires_grad</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ref</span> <span class="o">=</span> <span class="n">F</span><span class="p">.</span><span class="nf">conv2d</span><span class="p">(</span><span class="n">input_image_tensor</span><span class="p">,</span> <span class="n">kernel_tensor</span><span class="p">)</span>
 
-   LineByLinePrinter.prototype.makeFileDiffHtml = function(file, diffs) {
-diff --git a/src/side-by-side-printer.js b/src/side-by-side-printer.js
-index bbf1dc8d..5e3033b3 100644
---- a/src/side-by-side-printer.js
-+++ b/src/side-by-side-printer.js
-@@ -11,7 +11,8 @@
-   var utils = require('./utils.js').Utils;
-   var Rematch = require('./rematch.js').Rematch;
+<span class="c1"># We will use the autograd later for the backward pass.
+</span><span class="n">ref</span><span class="p">.</span><span class="nf">retain_grad</span><span class="p">()</span>
 
--  var hoganUtils = require('./hoganjs-utils.js').HoganJsUtils;
-+  var hoganUtils;
-+
-   var genericTemplatesPath = 'generic';
-   var baseTemplatesPath = 'side-by-side';
-   var iconsBaseTemplatesPath = 'icon';
-@@ -26,6 +27,9 @@
+<span class="nf">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="nf">allclose</span><span class="p">(</span><span class="n">output</span><span class="p">,</span> <span class="n">ref</span><span class="p">.</span><span class="nf">detach</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">].</span><span class="nf">numpy</span><span class="p">()))</span>  <span class="c1"># "True"
+</span></code></pre></div></div> <h2 id="backward">Backward Pass</h2> <p>Now let’s move to the backpropagation, and compute the gradients of the kernel and of the input image.</p> <h3 id="gradient-kernel">Gradients of the kernel</h3> <p>How should the gradients flow back to the kernel?</p> <p>Let’s first focus on the top-left cell $ kernel[0, 0] $, and see which cells in the input image has it related to and what operations they are:</p> <h4 id="gradient-kernel-inspection">Inspection - Individual Cells</h4> <ul> <li> <p>$d\_kernel[0, 0]$</p> <figure> <img src="/assets/img/posts/conv-backprop/ordinary/conv-forward-kernel-0.png" alt="conv-forward-kernel-0"/> <figcaption>Elements in the input image that multiplies with kernel[0, 0] in the forward pass.</figcaption> </figure> <p>Through the forward pass we can see it multiplies each cell in the highlighted area of the input image and contributes to all cells in the output:</p> \[input\_image[0, 0] * kernel[0, 0] \Rightarrow output[0, 0]\] \[input\_image[0, 1] * kernel[0, 0] \Rightarrow output[0, 1]\] \[\cdots\] \[input\_image[2, 4] * kernel[0, 0] \Rightarrow output[2, 4]\] <p>Note that:</p> <ul> <li>We use “$ \Rightarrow $” but not “$ = $” here, as each cell in the output is a sum of 3x3 = 9 products, and a multiplication of $ kernel[0, 0] $ is just one of them.</li> <li>We extract the terms only related to $ kernel[0, 0] $ for the ease of computing derivative as the rest terms do not contribute to its gradient $ d\_kernel[0, 0] $.</li> </ul> <p>There are 3x5 = 15 multiplications that involves this top-left cell in the kernel. Each multiplication flows back the gradient separately (recall in multiplication $ a * b = c $, we have $ db = dc * a $, and $ da = dc * b $):</p> \[d\_kernel[0, 0] = d\_output[0, 0] * input\_image[0, 0]\] \[d\_kernel[0, 0] = d\_output[0, 1] * input\_image[0, 1]\] \[\cdots\] \[d\_kernel[0, 0] = d\_output[2, 4] * input\_image[2, 4]\] <p><br/> In the forward pass $ kernel[0, 0] $ is <strong>scattered</strong> to each cell in the input area, and during the backward pass we need to <strong>sum up the gradients</strong> from all 15 equations to get the correct $ d\_kernel[0, 0] $:</p> \[\begin{align*} d\_kernel[0, 0] &amp;= d\_output[0, 0] * input\_image[0, 0] \\ &amp;+ d\_output[0, 1] * input\_image[0, 1] \\ &amp;+ \cdots \\ &amp;+ d\_output[2, 4] * input\_image[2, 4] \end{align*}\] <p><br/></p> <p>Or in code:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  <span class="n">d_kernel</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nf">sum</span><span class="p">(</span><span class="n">input_image</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="n">output_h</span><span class="p">,</span> <span class="mi">0</span><span class="p">:</span><span class="n">output_w</span><span class="p">]</span> <span class="o">*</span> <span class="n">d_output</span><span class="p">)</span>
+</code></pre></div> </div> <blockquote> <p>A scattering in the forward pass leads to reduction of gradients in the backward pass<d-footnote>Andrej Karpathy has a nice explanation using the gradient graph in <a href="https://www.youtube.com/watch?v=q8SA3rM6ckI&amp;t=1509s">micrograd</a>.</d-footnote>.</p> </blockquote> <p>The gradient can be viewed as an element-wise multiplication of the input image area and the kernel:</p> <figure> <img src="/assets/img/posts/conv-backprop/ordinary/conv-backward-kernel-0.png" alt="conv-backward-kernel-0"/> <figcaption>Backward pass of d_kernel[0, 0] can be viewed as an element-wise multiplication of input image area and the kernel.</figcaption> </figure> <p>Now we have the gradient of the top-left cell in the kernel, and we can extend to all cells in the kernel:</p> </li> <li> <p>$d\_kernel[0, 1]$</p> <figure> <img src="/assets/img/posts/conv-backprop/ordinary/conv-forward-kernel-1.png" alt="conv-forward-kernel-1"/> <figcaption>Elements of the input image that multiplies with kernel[0, 1].</figcaption> </figure> <figure> <img src="/assets/img/posts/conv-backprop/ordinary/conv-backward-kernel-1.png" alt="conv-backward-kernel-1"/> <figcaption>Backward pass of d_kernel[0, 1].</figcaption> </figure> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  <span class="n">d_kernel</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nf">sum</span><span class="p">(</span><span class="n">input_image</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="n">output_h</span><span class="p">,</span> <span class="mi">1</span><span class="p">:</span><span class="mi">1</span><span class="o">+</span><span class="n">output_w</span><span class="p">]</span> <span class="o">*</span> <span class="n">d_output</span><span class="p">)</span>
+</code></pre></div> </div> </li> <li> <p>$d\_kernel[1, 0]$</p> <figure> <img src="/assets/img/posts/conv-backprop/ordinary/conv-forward-kernel-3.png" alt="conv-forward-kernel-3"/> <figcaption>Elements of the input image that multiplies with kernel[1, 0].</figcaption> </figure> <figure> <img src="/assets/img/posts/conv-backprop/ordinary/conv-backward-kernel-3.png" alt="conv-backward-kernel-3"/> <figcaption>Backward pass of d_kernel[1, 0].</figcaption> </figure> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  <span class="n">d_kernel</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nf">sum</span><span class="p">(</span><span class="n">input_image</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">1</span><span class="o">+</span><span class="n">output_h</span><span class="p">,</span> <span class="mi">0</span><span class="p">:</span><span class="n">output_w</span><span class="p">]</span> <span class="o">*</span> <span class="n">d_output</span><span class="p">)</span>
+</code></pre></div> </div> <p>\(\cdots\)</p> </li> <li> <p>$d\_kernel[2, 2]$</p> <figure> <img src="/assets/img/posts/conv-backprop/ordinary/conv-forward-kernel-8.png" alt="conv-forward-kernel-8"/> <figcaption>Elements of the input image that multiplies with kernel[0, 1].</figcaption> </figure> <figure> <img src="/assets/img/posts/conv-backprop/ordinary/conv-backward-kernel-8.png" alt="conv-backward-kernel-8"/> <figcaption>Backward pass of d_kernel[2, 2].</figcaption> </figure> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  <span class="n">d_kernel</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nf">sum</span><span class="p">(</span><span class="n">input_image</span><span class="p">[</span><span class="mi">2</span><span class="p">:</span><span class="mi">2</span><span class="o">+</span><span class="n">output_h</span><span class="p">,</span> <span class="mi">2</span><span class="p">:</span><span class="mi">2</span><span class="o">+</span><span class="n">output_w</span><span class="p">]</span> <span class="o">*</span> <span class="n">d_output</span><span class="p">)</span>
+</code></pre></div> </div> </li> </ul> <h4 id="gradient-kernel-impl">Formula &amp; Implementation</h4> <p>Having studied the individual cells in the kernel, we can now compute the gradient of the entire kernel:</p> <blockquote> <p>The gradient of the kernel is a convolution of the input image and the gradient of the output.</p> </blockquote> <figure> <img src="/assets/img/posts/conv-backprop/ordinary/conv-backward-kernel.gif" alt="conv-backward-kernel"/> <figcaption>Backpropgation the kernel in convolution is also a convolution.</figcaption> </figure> <p>In code:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nf">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">kernel_h</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nf">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">kernel_w</span><span class="p">):</span>
+        <span class="n">d_kernel</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nf">sum</span><span class="p">(</span><span class="n">input_image</span><span class="p">[</span><span class="n">i</span> <span class="p">:</span> <span class="n">i</span> <span class="o">+</span> <span class="n">output_h</span><span class="p">,</span> <span class="n">j</span> <span class="p">:</span> <span class="n">j</span> <span class="o">+</span> <span class="n">output_w</span><span class="p">]</span> <span class="o">*</span> <span class="n">d_output</span><span class="p">)</span>
+</code></pre></div></div> <p>Again, let’s verify with PyTorch:</p> <ul> <li> <p>First we need a loss.</p> <p>The loss can be in any arbitrary form. Here we use the sum of the output.</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  <span class="n">loss</span> <span class="o">=</span> <span class="n">torch</span><span class="p">.</span><span class="nf">sum</span><span class="p">(</span><span class="n">ref</span><span class="p">)</span>
 
-   function SideBySidePrinter(config) {
-     this.config = config;
-+
-+    var HoganJsUtils = require('./hoganjs-utils.js').HoganJsUtils;
-+    hoganUtils = new HoganJsUtils(config);
-   }
+  <span class="c1"># We call PyTorch's autograd engine to flow back the gradients.
+</span>  <span class="c1"># kernel_tensor.grad now holds the gradients of the kernel.
+</span>  <span class="n">loss</span><span class="p">.</span><span class="nf">backward</span><span class="p">()</span>
 
-   SideBySidePrinter.prototype.makeDiffHtml = function(file, diffs) {
-diff --git a/test/file-list-printer-tests.js b/test/file-list-printer-tests.js
-index a502a46f..60ea3208 100644
---- a/test/file-list-printer-tests.js
-+++ b/test/file-list-printer-tests.js
-@@ -1,6 +1,6 @@
- var assert = require('assert');
+  <span class="nf">print</span><span class="p">(</span><span class="n">ref</span><span class="p">.</span><span class="n">grad</span><span class="p">)</span>
+  <span class="sh">"""</span><span class="s">
+  tensor([[[[1., 1., 1., 1., 1.],
+          [1., 1., 1., 1., 1.],
+          [1., 1., 1., 1., 1.]]]])
+  </span><span class="sh">"""</span>
+</code></pre></div> </div> <p>We get the gradient of the output - all be <code class="language-plaintext highlighter-rouge">1</code>s. This is expected as the loss is the sum of all elements in the output (reduction), and the derivative to each element is the coefficient, which is <code class="language-plaintext highlighter-rouge">1</code> for each (scatter).</p> <blockquote> <p>A reduction in the forward pass leads to gradient being scattered to each element in the backward pass<d-footnote><a href="https://www.youtube.com/watch?v=q8SA3rM6ckI&amp;t=1740s">"An addition is a router that sends gradient equally back to each participant."</a></d-footnote>.</p> </blockquote> </li> <li>Substituting the output gradients into the for-loops above gives us: <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  <span class="n">d_kernel</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nf">zeros_like</span><span class="p">(</span><span class="n">kernel</span><span class="p">)</span>
+  <span class="n">d_output</span> <span class="o">=</span> <span class="n">ref</span><span class="p">.</span><span class="n">grad</span><span class="p">.</span><span class="nf">detach</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">].</span><span class="nf">numpy</span><span class="p">()</span>
+  <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nf">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">kernel_h</span><span class="p">):</span>
+      <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nf">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">kernel_w</span><span class="p">):</span>
+          <span class="n">d_kernel</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nf">sum</span><span class="p">(</span><span class="n">input_image</span><span class="p">[</span><span class="n">i</span> <span class="p">:</span> <span class="n">i</span> <span class="o">+</span> <span class="n">output_h</span><span class="p">,</span> <span class="n">j</span> <span class="p">:</span> <span class="n">j</span> <span class="o">+</span> <span class="n">output_w</span><span class="p">]</span> <span class="o">*</span> <span class="n">d_output</span><span class="p">)</span>
+        
+  <span class="nf">print</span><span class="p">(</span><span class="n">d_kernel</span><span class="p">)</span>
+  <span class="sh">"""</span><span class="s">
+  [[-0.53359306 -5.6544056  -5.7220025 ]
+  [ 2.2202642  -1.443075   -2.8827755 ]
+  [ 2.0596128  -1.3358352  -1.949244  ]]
+  </span><span class="sh">"""</span>
+</code></pre></div> </div> </li> <li>Finally, check our results are the same as PyTorch: <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  <span class="nf">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="nf">allclose</span><span class="p">(</span><span class="n">d_kernel</span><span class="p">,</span> <span class="n">kernel_tensor</span><span class="p">.</span><span class="n">grad</span><span class="p">.</span><span class="nf">detach</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">].</span><span class="nf">numpy</span><span class="p">()))</span>  <span class="c1"># True
+</span></code></pre></div> </div> </li> </ul> <h3 id="gradient-input-image">Gradients of the Input Image</h3> <p>Now let’s work on the gradient of the input image.</p> <h4 id="gratient-input-image-inspection">Inspection of individual cells</h4> <p>We look at the top left cell of the input image and see what kind of operations it has involved in the forward pass:</p> <ul> <li> <p>$ d\_input\_image[0, 0] $</p> <figure> <img src="/assets/img/posts/conv-backprop/ordinary/conv-forward-input-image-0.png" alt="conv-forward-input-image-0"/> <figcaption>Multiplication of input_image[0, 0] in the forward pass.</figcaption> </figure> <p>It turns out this cell only multiplies with one cell in the kernel (also the top-left one) to contribute to $ output[0, 0] $.</p> \[input\_image[0, 0] * kernel[0, 0] \Rightarrow output[0, 0]\] <p>Thus, the gradient of $ input\_image[0, 0] $ (using the derivate of multiplication) is:</p> \[d\_input\_image[0, 0] = d\_output[0, 0] * kernel[0, 0]\] </li> </ul> <p><br/></p> <p>Let’s look at another cell:</p> <ul> <li> <p>$d\_input\_image[0, 1]$</p> <p>The cell at row 0, col 1 in the input image multiplies with two cells in the kernel and gives the partial results to the first two cells in the output:</p> <ul> <li> <p>$ input\_image[0, 1] * kernel[0, 1] \Rightarrow output[0, 0] $</p> <p><img src="/assets/img/posts/conv-backprop/ordinary/conv-forward-input-image-1-0.png" alt="conv-forward-input-image-1-0"/></p> </li> <li> <p>$ input\_image[0, 1] * kernel[0, 0] \Rightarrow output[0, 1] $</p> <p><img src="/assets/img/posts/conv-backprop/ordinary/conv-forward-input-image-1-1.png" alt="conv-forward-input-image-1-1"/></p> </li> </ul> <p>Thus, its gradient comes from two terms:</p> \[\begin{align*} d\_input\_image[0, 1] &amp;= d\_output[0, 0] * kernel[0, 1] \\ &amp;+ d\_output[0, 1] * kernel[0, 0] \end{align*}\] <p>Note that the order of cells in the kernel is reversed as that of the cells in the output.</p> </li> </ul> <p>Let’s see two more examples before moving to a formula:</p> <ul> <li> <p>$d\_input\_image[0, 2]$</p> <p>This cell multiplies with all 3 cells in the first line of the kernel:</p> <ul> <li> <p>$ input\_image[0, 2] * kernel[0, 2] \Rightarrow output[0, 0] $</p> <p><img src="/assets/img/posts/conv-backprop/ordinary/conv-forward-input-image-2-0.png" alt="conv-forward-input-image-2-0"/></p> </li> <li> <p>$ input\_image[0, 2] * kernel[0, 1] \Rightarrow output[0, 1] $</p> <p><img src="/assets/img/posts/conv-backprop/ordinary/conv-forward-input-image-2-1.png" alt="conv-forward-input-image-2-1"/></p> </li> <li> <p>$ input\_image[0, 2] * kernel[0, 0] \Rightarrow output[0, 2] $</p> <p><img src="/assets/img/posts/conv-backprop/ordinary/conv-forward-input-image-2-2.png" alt="conv-forward-input-image-2-2"/></p> </li> </ul> <p>Its gradient comes from 3 terms:</p> \[\begin{align*} d\_input\_image[0, 2] &amp;= d\_output[0, 0] * kernel[0, 2] \\ &amp;+ d\_output[0, 1] * kernel[0, 1] \\ &amp;+ d\_output[0, 2] * kernel[0, 0] \end{align*}\] </li> <li> <p>$d\_input\_image[2, 2]$</p> <p>This cell multiplies with 9 cells in the kernel:</p> <figure> <img src="/assets/img/posts/conv-backprop/ordinary/conv-forward-input-image-16.png" alt="conv-forward-input-image-16"/> <figcaption>Elements in the kernel that multiplies with input_image[2, 2] in the forward pass.</figcaption> </figure> </li> </ul> <details><summary>Click here to see formula of <code class="language-plaintext highlighter-rouge">input_image[2, 2]</code> and <code class="language-plaintext highlighter-rouge">d_input_image[2, 2]</code>.</summary> <ul> <li>$ input\_image[2, 2] * kernel[2, 2] \Rightarrow output[0, 0] $</li> <li>$ input\_image[2, 2] * kernel[2, 1] \Rightarrow output[0, 1] $</li> <li>$ input\_image[2, 2] * kernel[2, 0] \Rightarrow output[0, 2] $</li> <li>$ input\_image[2, 2] * kernel[1, 2] \Rightarrow output[1, 0] $</li> <li>$ input\_image[2, 2] * kernel[1, 1] \Rightarrow output[1, 1] $</li> <li>$ input\_image[2, 2] * kernel[1, 0] \Rightarrow output[1, 2] $</li> <li>$ input\_image[2, 2] * kernel[0, 2] \Rightarrow output[2, 0] $</li> <li>$ input\_image[2, 2] * kernel[0, 1] \Rightarrow output[2, 1] $</li> <li>$ input\_image[2, 2] * kernel[0, 0] \Rightarrow output[2, 2] $</li> </ul> <p>Its gradient:</p> \[\begin{align*} d\_input\_image[0, 2] &amp;= d\_output[0, 0] * kernel[2, 2] \\ &amp;+ d\_output[0, 1] * kernel[2, 1] \\ &amp;+ d\_output[0, 2] * kernel[2, 0] \\ &amp;+ d\_output[1, 0] * kernel[1, 2] \\ &amp;+ d\_output[1, 1] * kernel[1, 1] \\ &amp;+ d\_output[1, 2] * kernel[1, 0] \\ &amp;+ d\_output[2, 0] * kernel[0, 2] \\ &amp;+ d\_output[2, 1] * kernel[0, 1] \\ &amp;+ d\_output[2, 2] * kernel[0, 0] \end{align*}\] </details> <h4 id="gradient-input-image-impl">Implementation</h4> <p>The gradient of the input image looks similar to that of the kernel. We can probably also represent it in a convolution form. Before that, there are 2 points that need to be clarified.</p> <ol> <li> <p>The order of elements in the kernel is reversed to that in the output.</p> <p>This is most obvious in the $ d\_input\_image[2, 2] example, and it is true for all cells in the input image (though only a few examples are presented above).</p> <p>This reverse order requires us to rotate the kernel by $ 180^\circ$ before multiplying $ d\_output $. In other words, the kernel needs to be flipped both horizontally and vertically.</p> <figure> <img src="/assets/img/posts/conv-backprop/ordinary/conv-backward-input-image-16.png" alt="conv-backward-input-image-16"/> <figcaption>Backpropgation of d_input_image[2, 2] is an element-wise multiplication of d_output and the flipped kernel.</figcaption> </figure> <p>In Python, NumPy allows us to flip the kernel using <code class="language-plaintext highlighter-rouge">np.flip</code>:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code> <span class="n">flipped_kernel</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nf">flip</span><span class="p">(</span><span class="n">kernel</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+</code></pre></div> </div> <p>and the gradient can be represented as:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code> <span class="n">d_input_image</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nf">sum</span><span class="p">(</span><span class="n">d_output_image</span><span class="p">[</span><span class="n">i</span> <span class="p">:</span> <span class="n">i</span> <span class="o">+</span> <span class="n">kernel_h</span><span class="p">,</span> <span class="n">j</span> <span class="p">:</span> <span class="n">j</span> <span class="o">+</span> <span class="n">kernel_w</span><span class="p">]</span> <span class="o">*</span> <span class="n">flipped_kernel</span><span class="p">)</span>
+</code></pre></div> </div> </li> <li> <p>The number of products that sum up to gradient is different per cell in the input image.</p> <ul> <li>cells at the four corners have only 1 term;</li> <li>cells on the four edges have 2 or 3 terms;</li> <li>cells in the middle have 9 terms.</li> </ul> <p>This is because there was no padding in the forward pass, and the number of kernel cells that multiply the input image varies. On the edges or at corners, not all kernel cells are involved during forward pass.</p> <p>To handle those edge cases, we can use padding.</p> <p>Padding is a technique by adding empty cells before convolution to alter the dimension of the output. An advantage of padding here is that cells at the edge / corner can share the same logic as middle cells. No <code class="language-plaintext highlighter-rouge">if-else</code> blocks are required.</p> <p>We apply “Full Padding” to the $ d\_output $. That is, we expand this matrix by 2 at each direction (up, down, left, right) with value <code class="language-plaintext highlighter-rouge">0</code>.</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code> <span class="n">pad_h</span><span class="p">,</span> <span class="n">pad_w</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span>
+ <span class="n">d_padded_output_image</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nf">pad</span><span class="p">(</span><span class="n">d_output</span><span class="p">,</span> <span class="p">((</span><span class="n">pad_h</span><span class="p">,),</span> <span class="p">(</span><span class="n">pad_w</span><span class="p">,)),</span> <span class="n">mode</span><span class="o">=</span><span class="sh">"</span><span class="s">constant</span><span class="sh">"</span><span class="p">,</span> <span class="n">constant_values</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+</code></pre></div> </div> </li> </ol> <p>With the two points clarified, we can represent the gradient of the input image as convolution:</p> <blockquote> <p>The gradient of input image is a convolution of the fully padded gradient of output, and the spatially flipped kernel.</p> </blockquote> <p>(Note this matches the mathematical convolution definition).</p> <figure> <img src="/assets/img/posts/conv-backprop/ordinary/conv-backward-input-image.gif" alt="conv-backward-input-image"/> <figcaption>Backward pass of the input image.</figcaption> </figure> <p>We give code below and verify with PyTorch:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># pad d_output
+</span><span class="n">pad_h</span><span class="p">,</span> <span class="n">pad_w</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span>
+<span class="n">d_padded_output_image</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nf">pad</span><span class="p">(</span><span class="n">d_output</span><span class="p">,</span> <span class="p">((</span><span class="n">pad_h</span><span class="p">,),</span> <span class="p">(</span><span class="n">pad_w</span><span class="p">,)),</span> <span class="n">mode</span><span class="o">=</span><span class="sh">"</span><span class="s">constant</span><span class="sh">"</span><span class="p">,</span> <span class="n">constant_values</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
 
--var fileListPrinter = require('../src/file-list-printer.js').FileListPrinter;
-+var fileListPrinter = new (require('../src/file-list-printer.js').FileListPrinter)();
+<span class="c1"># flip kernel
+</span><span class="n">flipped_kernel</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nf">flip</span><span class="p">(</span><span class="n">kernel</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
 
- describe('FileListPrinter', function() {
-   describe('generateFileList', function() {
-diff --git a/test/hogan-cache-tests.js b/test/hogan-cache-tests.js
-index 190bf6f8..3bb754ac 100644
---- a/test/hogan-cache-tests.js
-+++ b/test/hogan-cache-tests.js
-@@ -1,6 +1,6 @@
- var assert = require('assert');
+<span class="c1"># convolve
+</span><span class="n">d_input_image</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nf">zeros_like</span><span class="p">(</span><span class="n">input_image</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nf">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">input_h</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nf">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">input_w</span><span class="p">):</span>
+        <span class="n">d_input_image</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nf">sum</span><span class="p">(</span><span class="n">d_padded_output_image</span><span class="p">[</span><span class="n">i</span> <span class="p">:</span> <span class="n">i</span> <span class="o">+</span> <span class="n">kernel_h</span><span class="p">,</span> <span class="n">j</span> <span class="p">:</span> <span class="n">j</span> <span class="o">+</span> <span class="n">kernel_w</span><span class="p">]</span> <span class="o">*</span> <span class="n">flipped_kernel</span><span class="p">)</span>
 
--var HoganJsUtils = require('../src/hoganjs-utils.js').HoganJsUtils;
-+var HoganJsUtils = new (require('../src/hoganjs-utils.js').HoganJsUtils)();
- var diffParser = require('../src/diff-parser.js').DiffParser;
-
- describe('HoganJsUtils', function() {
-@@ -21,16 +21,28 @@ describe('HoganJsUtils', function() {
-       });
-       assert.equal(emptyDiffHtml, result);
-     });
-+
-     it('should render view without cache', function() {
-       var result = HoganJsUtils.render('generic', 'empty-diff', {
-         contentClass: 'd2h-code-line',
-         diffParser: diffParser
-       }, {noCache: true});
--      assert.equal(emptyDiffHtml + '\n', result);
-+      assert.equal(emptyDiffHtml, result);
-     });
-+
-     it('should return null if template is missing', function() {
--      var result = HoganJsUtils.render('generic', 'missing-template', {}, {noCache: true});
-+      var hoganUtils = new (require('../src/hoganjs-utils.js').HoganJsUtils)({noCache: true});
-+      var result = hoganUtils.render('generic', 'missing-template', {});
-       assert.equal(null, result);
-     });
-+
-+    it('should allow templates to be overridden', function() {
-+      var emptyDiffTemplate = HoganJsUtils.compile('&lt;p&gt;&lt;/p&gt;');
-+
-+      var config = {templates: {'generic-empty-diff': emptyDiffTemplate}};
-+      var hoganUtils = new (require('../src/hoganjs-utils.js').HoganJsUtils)(config);
-+      var result = hoganUtils.render('generic', 'empty-diff', {myName: 'Rodrigo Fernandes'});
-+      assert.equal('&lt;p&gt;Rodrigo Fernandes&lt;/p&gt;', result);
-+    });
-   });
- });
-diff --git a/test/line-by-line-tests.js b/test/line-by-line-tests.js
-index 1cd92073..8869b3df 100644
---- a/test/line-by-line-tests.js
-+++ b/test/line-by-line-tests.js
-@@ -14,7 +14,7 @@ describe('LineByLinePrinter', function() {
-         '            File without changes\n' +
-         '        &lt;/div&gt;\n' +
-         '    &lt;/td&gt;\n' +
--        '&lt;/tr&gt;\n';
-+        '&lt;/tr&gt;';
-
-       assert.equal(expected, fileHtml);
-     });
-@@ -422,7 +422,6 @@ describe('LineByLinePrinter', function() {
-         '        &lt;/div&gt;\n' +
-         '    &lt;/td&gt;\n' +
-         '&lt;/tr&gt;\n' +
--        '\n' +
-         '                &lt;/tbody&gt;\n' +
-         '            &lt;/table&gt;\n' +
-         '        &lt;/div&gt;\n' +
-diff --git a/test/side-by-side-printer-tests.js b/test/side-by-side-printer-tests.js
-index 76625f8e..771daaa5 100644
---- a/test/side-by-side-printer-tests.js
-+++ b/test/side-by-side-printer-tests.js
-@@ -14,7 +14,7 @@ describe('SideBySidePrinter', function() {
-         '            File without changes\n' +
-         '        &lt;/div&gt;\n' +
-         '    &lt;/td&gt;\n' +
--        '&lt;/tr&gt;\n';
-+        '&lt;/tr&gt;';
-
-       assert.equal(expectedRight, fileHtml.right);
-       assert.equal(expectedLeft, fileHtml.left);
-@@ -324,7 +324,6 @@ describe('SideBySidePrinter', function() {
-         '        &lt;/div&gt;\n' +
-         '    &lt;/td&gt;\n' +
-         '&lt;/tr&gt;\n' +
--        '\n' +
-         '                    &lt;/tbody&gt;\n' +
-         '                &lt;/table&gt;\n' +
-         '            &lt;/div&gt;\n' +
-
-From f3cadb96677d0eb82fc2752dc3ffbf35ca9b5bdb Mon Sep 17 00:00:00 2001
-From: Rodrigo Fernandes &lt;rtfrodrigo@gmail.com&gt;
-Date: Sat, 15 Oct 2016 13:21:22 +0100
-Subject: [PATCH 2/2] Allow uncompiled templates
-
----
- README.md                 |  3 +++
- src/hoganjs-utils.js      |  7 +++++++
- test/hogan-cache-tests.js | 24 +++++++++++++++++++++++-
- 3 files changed, 33 insertions(+), 1 deletion(-)
-
-diff --git a/README.md b/README.md
-index 132c8a28..46909f25 100644
---- a/README.md
-+++ b/README.md
-@@ -98,6 +98,9 @@ The HTML output accepts a Javascript object with configuration. Possible options
-   - `synchronisedScroll`: scroll both panes in side-by-side mode: `true` or `false`, default is `false`
-   - `matchWordsThreshold`: similarity threshold for word matching, default is 0.25
-   - `matchingMaxComparisons`: perform at most this much comparisons for line matching a block of changes, default is `2500`
-+  - `templates`: object with previously compiled templates to replace parts of the html
-+  - `rawTemplates`: object with raw not compiled templates to replace parts of the html
-+  &gt; For more information regarding the possible templates look into [src/templates](https://github.com/rtfpessoa/diff2html/tree/master/src/templates)
-
- ## Diff2HtmlUI Helper
-
-diff --git a/src/hoganjs-utils.js b/src/hoganjs-utils.js
-index 0dda08d7..b2e9c275 100644
---- a/src/hoganjs-utils.js
-+++ b/src/hoganjs-utils.js
-@@ -17,6 +17,13 @@
-   function HoganJsUtils(configuration) {
-     this.config = configuration || {};
-     extraTemplates = this.config.templates || {};
-+
-+    var rawTemplates = this.config.rawTemplates || {};
-+    for (var templateName in rawTemplates) {
-+      if (rawTemplates.hasOwnProperty(templateName)) {
-+        if (!extraTemplates[templateName]) extraTemplates[templateName] = this.compile(rawTemplates[templateName]);
-+      }
-+    }
-   }
-
-   HoganJsUtils.prototype.render = function(namespace, view, params) {
-diff --git a/test/hogan-cache-tests.js b/test/hogan-cache-tests.js
-index 3bb754ac..a34839c0 100644
---- a/test/hogan-cache-tests.js
-+++ b/test/hogan-cache-tests.js
-@@ -36,7 +36,7 @@ describe('HoganJsUtils', function() {
-       assert.equal(null, result);
-     });
-
--    it('should allow templates to be overridden', function() {
-+    it('should allow templates to be overridden with compiled templates', function() {
-       var emptyDiffTemplate = HoganJsUtils.compile('&lt;p&gt;&lt;/p&gt;');
-
-       var config = {templates: {'generic-empty-diff': emptyDiffTemplate}};
-@@ -44,5 +44,27 @@ describe('HoganJsUtils', function() {
-       var result = hoganUtils.render('generic', 'empty-diff', {myName: 'Rodrigo Fernandes'});
-       assert.equal('&lt;p&gt;Rodrigo Fernandes&lt;/p&gt;', result);
-     });
-+
-+    it('should allow templates to be overridden with uncompiled templates', function() {
-+      var emptyDiffTemplate = '&lt;p&gt;&lt;/p&gt;';
-+
-+      var config = {rawTemplates: {'generic-empty-diff': emptyDiffTemplate}};
-+      var hoganUtils = new (require('../src/hoganjs-utils.js').HoganJsUtils)(config);
-+      var result = hoganUtils.render('generic', 'empty-diff', {myName: 'Rodrigo Fernandes'});
-+      assert.equal('&lt;p&gt;Rodrigo Fernandes&lt;/p&gt;', result);
-+    });
-+
-+    it('should allow templates to be overridden giving priority to compiled templates', function() {
-+      var emptyDiffTemplate = HoganJsUtils.compile('&lt;p&gt;&lt;/p&gt;');
-+      var emptyDiffTemplateUncompiled = '&lt;p&gt;Not used!&lt;/p&gt;';
-+
-+      var config = {
-+        templates: {'generic-empty-diff': emptyDiffTemplate},
-+        rawTemplates: {'generic-empty-diff': emptyDiffTemplateUncompiled}
-+      };
-+      var hoganUtils = new (require('../src/hoganjs-utils.js').HoganJsUtils)(config);
-+      var result = hoganUtils.render('generic', 'empty-diff', {myName: 'Rodrigo Fernandes'});
-+      assert.equal('&lt;p&gt;Rodrigo Fernandes&lt;/p&gt;', result);
-+    });
-   });
- });
-</code></pre>]]></content><author><name></name></author><category term="sample-posts"/><category term="formatting"/><category term="code"/><summary type="html"><![CDATA[this is how you can display code diffs]]></summary></entry><entry><title type="html">a post with advanced image components</title><link href="https://qingfeiyou.github.io/blog/2024/advanced-images/" rel="alternate" type="text/html" title="a post with advanced image components"/><published>2024-01-27T11:46:00+00:00</published><updated>2024-01-27T11:46:00+00:00</updated><id>https://qingfeiyou.github.io/blog/2024/advanced-images</id><content type="html" xml:base="https://qingfeiyou.github.io/blog/2024/advanced-images/"><![CDATA[<p>This is an example post with advanced image components.</p> <h2 id="image-slider">Image Slider</h2> <p>This is a simple image slider. It uses the <a href="https://swiperjs.com/">Swiper</a> library. Check the <a href="https://swiperjs.com/demos">examples page</a> for more information of what you can achieve with it.</p> <swiper-container keyboard="true" navigation="true" pagination="true" pagination-clickable="true" pagination-dynamic-bullets="true" rewind="true"> <swiper-slide> <figure> <picture> <source class="responsive-img-srcset" srcset="/assets/img/9-480.webp 480w,/assets/img/9-800.webp 800w,/assets/img/9-1400.webp 1400w," type="image/webp" sizes="95vw"/> <img src="/assets/img/9.jpg" class="img-fluid rounded z-depth-1" width="100%" height="auto" loading="eager" onerror="this.onerror=null; document.querySelectorAll('.responsive-img-srcset').forEach(function (n) { n.remove(); });"/> </picture> </figure> </swiper-slide> <swiper-slide> <figure> <picture> <source class="responsive-img-srcset" srcset="/assets/img/7-480.webp 480w,/assets/img/7-800.webp 800w,/assets/img/7-1400.webp 1400w," type="image/webp" sizes="95vw"/> <img src="/assets/img/7.jpg" class="img-fluid rounded z-depth-1" width="100%" height="auto" loading="eager" onerror="this.onerror=null; document.querySelectorAll('.responsive-img-srcset').forEach(function (n) { n.remove(); });"/> </picture> </figure> </swiper-slide> <swiper-slide> <figure> <picture> <source class="responsive-img-srcset" srcset="/assets/img/8-480.webp 480w,/assets/img/8-800.webp 800w,/assets/img/8-1400.webp 1400w," type="image/webp" sizes="95vw"/> <img src="/assets/img/8.jpg" class="img-fluid rounded z-depth-1" width="100%" height="auto" loading="eager" onerror="this.onerror=null; document.querySelectorAll('.responsive-img-srcset').forEach(function (n) { n.remove(); });"/> </picture> </figure> </swiper-slide> <swiper-slide> <figure> <picture> <source class="responsive-img-srcset" srcset="/assets/img/10-480.webp 480w,/assets/img/10-800.webp 800w,/assets/img/10-1400.webp 1400w," type="image/webp" sizes="95vw"/> <img src="/assets/img/10.jpg" class="img-fluid rounded z-depth-1" width="100%" height="auto" loading="eager" onerror="this.onerror=null; document.querySelectorAll('.responsive-img-srcset').forEach(function (n) { n.remove(); });"/> </picture> </figure> </swiper-slide> <swiper-slide> <figure> <picture> <source class="responsive-img-srcset" srcset="/assets/img/12-480.webp 480w,/assets/img/12-800.webp 800w,/assets/img/12-1400.webp 1400w," type="image/webp" sizes="95vw"/> <img src="/assets/img/12.jpg" class="img-fluid rounded z-depth-1" width="100%" height="auto" loading="eager" onerror="this.onerror=null; document.querySelectorAll('.responsive-img-srcset').forEach(function (n) { n.remove(); });"/> </picture> </figure> </swiper-slide> </swiper-container> <h2 id="image-comparison-slider">Image Comparison Slider</h2> <p>This is a simple image comparison slider. It uses the <a href="https://img-comparison-slider.sneas.io/">img-comparison-slider</a> library. Check the <a href="https://img-comparison-slider.sneas.io/examples.html">examples page</a> for more information of what you can achieve with it.</p> <img-comparison-slider> <figure slot="first"> <picture> <source class="responsive-img-srcset" srcset="/assets/img/prof_pic-480.webp 480w,/assets/img/prof_pic-800.webp 800w,/assets/img/prof_pic-1400.webp 1400w," type="image/webp" sizes="95vw"/> <img src="/assets/img/prof_pic.jpg" class="img-fluid rounded z-depth-1" width="100%" height="auto" loading="lazy" onerror="this.onerror=null; document.querySelectorAll('.responsive-img-srcset').forEach(function (n) { n.remove(); });"/> </picture> </figure> <figure slot="second"> <picture> <source class="responsive-img-srcset" srcset="/assets/img/prof_pic_color-480.webp 480w,/assets/img/prof_pic_color-800.webp 800w,/assets/img/prof_pic_color-1400.webp 1400w," type="image/webp" sizes="95vw"/> <img src="/assets/img/prof_pic_color.png" class="img-fluid rounded z-depth-1" width="100%" height="auto" loading="lazy" onerror="this.onerror=null; document.querySelectorAll('.responsive-img-srcset').forEach(function (n) { n.remove(); });"/> </picture> </figure> </img-comparison-slider>]]></content><author><name></name></author><category term="sample-posts"/><category term="formatting"/><category term="images"/><summary type="html"><![CDATA[this is what advanced image components could look like]]></summary></entry><entry><title type="html">a post with vega lite</title><link href="https://qingfeiyou.github.io/blog/2024/vega-lite/" rel="alternate" type="text/html" title="a post with vega lite"/><published>2024-01-27T00:20:00+00:00</published><updated>2024-04-14T04:30:00+00:00</updated><id>https://qingfeiyou.github.io/blog/2024/vega-lite</id><content type="html" xml:base="https://qingfeiyou.github.io/blog/2024/vega-lite/"><![CDATA[<p>This is an example post with some <a href="https://vega.github.io/vega-lite/">vega lite</a> code.</p> <div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">```</span><span class="nl">vega_lite
-</span><span class="sb">{
-  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "description": "A dot plot showing each movie in the database, and the difference from the average movie rating. The display is sorted by year to visualize everything in sequential order. The graph is for all Movies before 2019.",
-  "data": {
-    "url": "https://raw.githubusercontent.com/vega/vega/main/docs/data/movies.json"
-  },
-  "transform": [
-    {"filter": "datum['IMDB Rating'] != null"},
-    {"filter": {"timeUnit": "year", "field": "Release Date", "range": [null, 2019]}},
-    {
-      "joinaggregate": [{
-        "op": "mean",
-        "field": "IMDB Rating",
-        "as": "AverageRating"
-      }]
-    },
-    {
-      "calculate": "datum['IMDB Rating'] - datum.AverageRating",
-      "as": "RatingDelta"
-    }
-  ],
-  "mark": "point",
-  "encoding": {
-    "x": {
-      "field": "Release Date",
-      "type": "temporal"
-    },
-    "y": {
-      "field": "RatingDelta",
-      "type": "quantitative",
-      "title": "Rating Delta"
-    },
-    "color": {
-      "field": "RatingDelta",
-      "type": "quantitative",
-      "scale": {"domainMid": 0},
-      "title": "Rating Delta"
-    }
-  }
-}</span>
-<span class="p">```</span>
-</code></pre></div></div> <p>Which generates:</p> <pre><code class="language-vega_lite">{
-  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "description": "A dot plot showing each movie in the database, and the difference from the average movie rating. The display is sorted by year to visualize everything in sequential order. The graph is for all Movies before 2019.",
-  "data": {
-    "url": "https://raw.githubusercontent.com/vega/vega/main/docs/data/movies.json"
-  },
-  "transform": [
-    {"filter": "datum['IMDB Rating'] != null"},
-    {"filter": {"timeUnit": "year", "field": "Release Date", "range": [null, 2019]}},
-    {
-      "joinaggregate": [{
-        "op": "mean",
-        "field": "IMDB Rating",
-        "as": "AverageRating"
-      }]
-    },
-    {
-      "calculate": "datum['IMDB Rating'] - datum.AverageRating",
-      "as": "RatingDelta"
-    }
-  ],
-  "mark": "point",
-  "encoding": {
-    "x": {
-      "field": "Release Date",
-      "type": "temporal"
-    },
-    "y": {
-      "field": "RatingDelta",
-      "type": "quantitative",
-      "title": "Rating Delta"
-    },
-    "color": {
-      "field": "RatingDelta",
-      "type": "quantitative",
-      "scale": {"domainMid": 0},
-      "title": "Rating Delta"
-    }
-  }
-}
-</code></pre> <p>This plot supports both light and dark themes.</p>]]></content><author><name></name></author><category term="sample-posts"/><category term="formatting"/><category term="charts"/><summary type="html"><![CDATA[this is what included vega lite code could look like]]></summary></entry></feed>
+<span class="c1"># check with PyTorch
+</span><span class="nf">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="nf">allclose</span><span class="p">(</span><span class="n">d_input_image</span><span class="p">,</span> <span class="n">input_image_tensor</span><span class="p">.</span><span class="n">grad</span><span class="p">.</span><span class="nf">detach</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">].</span><span class="nf">numpy</span><span class="p">()))</span>  <span class="c1"># True
+</span></code></pre></div></div> <h2 id="summary">Summary</h2> <p>I had this idea of writing the backward pass of convolution when I read <a href="http://neuralnetworksanddeeplearning.com/chap6.html#convolutional_neural_networks_in_practice">Nielson’s tutorial</a>, where all the backpropagations were written by hand both in formula and in code, except for CNNs (Theano was used).</p> <p>This post does not serve to be the optimal kernel and one should not use it as reference in production codebase. Still, I think it is a great practice to work out by oneself.</p> <p>Two takeaways:</p> <ul> <li> <p>The derivative of a convolution is also a convolution.</p> <p>You may ask why is that? Well, convolution (or more precisely, cross-correlation) itself can be divided into primitive operations of multiplication and addition, whose derivatives are also primitive. The “scatter &amp; reduce” exchange between the forward and backward pass also fits perfectly in this operation.</p> </li> <li> <p>The gradients of the two operands are of different forms.</p> <p>Specifically, the gradient of the input image requires full padding and a flipped kernel (called “Tranposed Convolution”).</p> <p>If we represent convolution as matrix multiplication $ C = AB $<d-footnote>Actually that is how <a href="https://github.com/pytorch/pytorch/blob/main/aten/src/ATen/native/ConvolutionMM2d.cpp#L275-L283">deep learning frameworks implement convolution</a> to leverage GEMM libraries and kernels for efficiency and parallelism purposes.</d-footnote><d-footnote>One way to <a href="https://d2l.ai/chapter_computer-vision/transposed-conv.html">convert convolution to matrix multiplication</a> is to extend the kernel by duplicating it and then inserting 0s in the rest cells.</d-footnote>, we can see the derivative to 1st operand is a transpose of the 2nd operand: $ \frac{\partial C}{\partial A} = B^T $, which can be converted back to the flipped kernel.</p> </li> </ul> <p>In the next post we will apply variants: <strong>Stride</strong>, <strong>Padding</strong>, and <strong>Dilation</strong> to convolution, and see how the gradients will change.</p> <h2 id="further-readings">Further Readings</h2> <ul> <li>Google DeepMind points out <code class="language-plaintext highlighter-rouge">AllGather</code> and <code class="language-plaintext highlighter-rouge">ReduceScatter</code> are <a href="https://jax-ml.github.io/scaling-book/sharding/#more-about-the-reducescatter">derivatives of each other</a>, which correlates to what we covered above that scatter and reduce get exchanged in forward and backward pass.</li> <li>Matt Kleinsmith’s note on <a href="https://medium.com/impactai/cnns-from-different-viewpoints-fab7f52d159c">different viewpoints</a> of CNNs.</li> <li>John Lambert also has a <a href="https://johnwlambert.github.io/conv-backprop/">great note about the backpropgation of conv layers</a>.</li> </ul>]]></content><author><name></name></author><category term="deeplearning"/><category term="deepdive"/><summary type="html"><![CDATA[Illustrating the backpropagation of convolution in code.]]></summary></entry></feed>
