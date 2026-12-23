@@ -73,3 +73,9 @@ footer.sticky-bottom {
     text-align: center;
   }
 }
+
+.note {
+  background-color: #d2e7fd;
+  padding: 10px;
+  border-radius: 5px;
+}
